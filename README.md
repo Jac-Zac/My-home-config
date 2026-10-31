@@ -240,7 +240,9 @@ _Run `./installer.sh -r` on a machine that already has the packages to only rest
 
 Config sync keeps your existing Zed settings, including SSH connections. Git reads shared
 defaults from `~/.config/git/config`, which includes the untracked `~/.config/git/local`
-for your name, email and personal overrides.
+for your name, email and personal overrides. Sync preserves your existing Git identity.
+On macOS, the installer also installs a login agent that shares the shell's Claude,
+Codex, T3 and npm paths with apps. Reopen already-running apps to pick up changes.
 
 **Installation Completed !**
 

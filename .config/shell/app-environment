@@ -1,0 +1,7 @@
+#!/bin/zsh
+# Share shell paths with apps started from the Dock or at login.
+set -e
+source "$HOME/.config/shell/profile"
+for name in T3CODE_HOME CODEX_HOME CLAUDE_CONFIG_DIR NPM_CONFIG_CACHE NPM_CONFIG_PREFIX; do
+  /bin/launchctl setenv "$name" "${(P)name}"
+done

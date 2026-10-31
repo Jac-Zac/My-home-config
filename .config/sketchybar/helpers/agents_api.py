@@ -23,6 +23,7 @@ pull leaves the last good snapshot in place for the widget to show. The widget
 throttles to ~300s. Never prints tokens.
 """
 
+import hashlib
 import json
 import os
 import subprocess
@@ -38,17 +39,29 @@ CLAUDE_OUT = os.path.join(CACHE_DIR, "claude-api.json")
 CODEX_OUT = os.path.join(CACHE_DIR, "codex-api.json")
 
 
-def config_dir(var, default):
-    """$var, else the GUI session's value (launchd skips the shell profile), else the tool default."""
+def config_value(var):
+    """Read a nonempty process value, then the login environment."""
     value = os.environ.get(var)
     if not value and sys.platform == "darwin":
         try:
             value = subprocess.run(
                 ["launchctl", "getenv", var], capture_output=True, text=True, timeout=2
             ).stdout.strip()
-        except Exception:
+        except (OSError, subprocess.TimeoutExpired):
             value = None
-    return value or os.path.join(HOME, default)
+    return value or None
+
+
+def config_dir(var, default):
+    return config_value(var) or os.path.join(HOME, default)
+
+
+def claude_keychain_service():
+    scope = os.environ.get("CLAUDE_SECURESTORAGE_CONFIG_DIR")
+    if scope is None:
+        scope = config_value("CLAUDE_CONFIG_DIR")
+    suffix = "-" + hashlib.sha256(scope.encode()).hexdigest()[:8] if scope else ""
+    return "Claude Code-credentials" + suffix
 
 
 CLAUDE_DIR = config_dir("CLAUDE_CONFIG_DIR", ".claude")
@@ -115,7 +128,7 @@ def claude_token():
     # 1. macOS keychain (primary)
     try:
         raw = subprocess.check_output(
-            ["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
+            ["security", "find-generic-password", "-s", claude_keychain_service(), "-w"],
             text=True,
             timeout=5,
         ).strip()
@@ -310,7 +323,35 @@ def fetch_codex(force=False):
     return True
 
 
+def doctor():
+    # Use the poller's actual credential lookup; never print credential contents.
+    if claude_token():
+        print("  ✓ Claude Code (usage credentials)")
+    else:
+        print("  · Claude usage credentials unavailable; run claude auth login")
+    try:
+        with open(CODEX_AUTH) as f:
+            tokens = json.load(f).get("tokens") or {}
+        available = bool(tokens.get("access_token") and tokens.get("account_id"))
+    except (OSError, ValueError, AttributeError):
+        available = False
+    print("  ✓ Codex (usage credentials)" if available else "  · Codex usage credentials unavailable; run codex login")
+    settings = os.path.join(CLAUDE_DIR, "settings.json")
+    try:
+        with open(settings) as f:
+            statusline = "claude_statusline.lua" in f.read()
+    except OSError:
+        statusline = False
+    if statusline:
+        print("  ✓ Claude live usage (statusline feed)")
+    else:
+        print("  · Claude statusline feed not configured (optional; usage still polls every 5 minutes)")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--doctor"]:
+        doctor()
+        sys.exit(0)
     args = set(sys.argv[1:])
     force = "--force" in args
     args.discard("--force")

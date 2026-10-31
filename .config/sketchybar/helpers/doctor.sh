@@ -27,19 +27,8 @@ info "Calendar: open the calendar popup once and allow sketchybar (it shows 'All
 info "Control Center: macOS asks once for Bluetooth the first time you use that toggle"
 
 echo "Optional (widgets hide when absent)"
-# $VAR, else the GUI session value (what sketchybar sees), else the tool default.
-config_dir() {
-  v=$(printenv "$1" || launchctl getenv "$1" 2>/dev/null)
-  printf '%s\n' "${v:-$HOME/$2}"
-}
-claude_dir=$(config_dir CLAUDE_CONFIG_DIR .claude)
-codex_dir=$(config_dir CODEX_HOME .codex)
-{ [ -d "$claude_dir" ] && pass "Claude Code (usage credentials)"; } || info "Claude Code not found — Claude usage poll has no token"
-{ [ -f "$codex_dir/auth.json" ] && pass "Codex (usage credentials)"; } || info "Codex not found — Codex usage poll has no token"
-if [ -d "$claude_dir" ]; then
-  grep -q "claude_statusline.lua" "$claude_dir/settings.json" 2>/dev/null && pass "Claude live usage (statusline feed)" \
-    || info "No Claude Code statusline feed (optional): usage still refreshes from the 5-min OAuth poll; add it for instant updates: \"statusLine\": {\"type\": \"command\", \"command\": \"~/.config/sketchybar/helpers/claude_statusline.lua\"}"
-fi
+python3 -I "$DIR/helpers/agents_api.py" --doctor \
+  || info "Could not check AI credentials (Python 3 is required)"
 { [ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ] && pass "Tailscale (Wi-Fi popup section)"; } || info "Tailscale not found — section hidden"
 { command -v rift-cli >/dev/null && pass "rift (workspace indicators, click to switch)"; } || info "rift not installed — workspace indicators stay empty"
 { [ -d "/Applications/Notion Calendar.app" ] && pass "Notion Calendar (Calendar ↗ link)"; } || info "Notion Calendar not found — Calendar ↗ opens Calendar.app (settings.lua: calendar_app)"

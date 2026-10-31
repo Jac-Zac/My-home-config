@@ -116,11 +116,34 @@ _syncConfig_() {
       _warn_ "Skipped config sync"
       return 0
     fi
+    # Preserve the active identity before the shared profile selects git/config.
+    local key value identity="$HOME/.config/git/local"
+    for key in user.name user.email; do
+      value=$(git config --global --get "$key" || true)
+      if [ -n "$value" ] && ! git config --file "$identity" --get "$key" >/dev/null 2>&1; then
+        mkdir -p "$HOME/.config/git"
+        (umask 077; touch "$identity"; git config --file "$identity" "$key" "$value") || return $?
+      fi
+    done
     rsync -ac ${exclude:+"$exclude"} --from0 --files-from=<(git -C "$REPO/.config" ls-files -z -- .) \
       --backup --suffix=".before-$STAMP" \
       "$REPO/.config/" "$HOME/.config/"
     _ok_ "Config synced (overwritten files backed up with suffix .before-$STAMP)"
   fi
+}
+
+# Login apps need the same paths as terminal shells.
+_appEnvironment_() {
+  local label=com.jaczac.shell.environment
+  local plist="$HOME/Library/LaunchAgents/$label.plist"
+  mkdir -p "$HOME/Library/LaunchAgents"
+  if [ -f "$plist" ] && ! cmp -s "$REPO/launchd/$label.plist" "$plist"; then
+    cp "$plist" "$plist.before-$STAMP"
+  fi
+  cp "$REPO/launchd/$label.plist" "$plist" || return $?
+  launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$plist" || return $?
+  /bin/zsh "$HOME/.config/shell/app-environment"
 }
 
 # zsh plugins, prompt and tmux plugin manager
@@ -144,7 +167,8 @@ _shellConfig_() {
     bash "$REPO/HPC_config/setup.sh"
     return $?
   fi
-  _syncConfig_
+  _syncConfig_ || return $?
+  _appEnvironment_ || return $?
   _shellPlugins_
   if [ "$(basename "${SHELL:-}")" != "zsh" ] && command -v zsh >/dev/null; then
     _info_ "Changing default shell to zsh"
