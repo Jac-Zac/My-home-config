@@ -1,38 +1,12 @@
 #!/bin/zsh
-# Share shell paths with apps started from the Dock or at login.
+# Machine-specific existing homes; do not relocate sessions or credentials.
 set -e
-# Keep login setup independent of shell initialization and external tools.
-export T3CODE_HOME="$HOME/.config/t3"
-export CODEX_HOME="$HOME/.config/codex"
-export CLAUDE_CONFIG_DIR="$HOME/.config/claude"
+export T3CODE_HOME="$HOME/.t3"
+export CODEX_HOME="$HOME/.codex"
+unset CLAUDE_CONFIG_DIR
+/bin/launchctl unsetenv CLAUDE_CONFIG_DIR
 export NPM_CONFIG_CACHE="$HOME/.cache/npm"
 export NPM_CONFIG_PREFIX="$HOME/.config/npm"
-for name in T3CODE_HOME CODEX_HOME CLAUDE_CONFIG_DIR NPM_CONFIG_CACHE NPM_CONFIG_PREFIX; do
+for name in T3CODE_HOME CODEX_HOME NPM_CONFIG_CACHE NPM_CONFIG_PREFIX; do
   /bin/launchctl setenv "$name" "${(P)name}"
 done
-
-# macOS can restore T3 before this LaunchAgent runs. Reopen that instance
-# with explicit paths so its provider processes also use the configured homes.
-t3_pid=$(/usr/bin/pgrep -f '^/Applications/T3 Code \(Beta\).app/Contents/MacOS/T3 Code \(Beta\)$' || true)
-if [[ -n "$t3_pid" ]]; then
-  t3_environment=$(/bin/ps eww -p "$t3_pid" -o command=)
-  if [[ " $t3_environment " != *" T3CODE_HOME=$T3CODE_HOME "* ||
-        " $t3_environment " != *" CODEX_HOME=$CODEX_HOME "* ||
-        " $t3_environment " != *" CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR "* ]]; then
-    /bin/kill -TERM "$t3_pid"
-    for attempt in {1..50}; do
-      /bin/kill -0 "$t3_pid" 2>/dev/null || break
-      /bin/sleep 0.1
-    done
-    if /bin/kill -0 "$t3_pid" 2>/dev/null; then
-      print -u2 'T3 did not exit; reopen it to apply the configured tool directories.'
-      exit 1
-    fi
-    /usr/bin/open -a '/Applications/T3 Code (Beta).app' \
-      --env "T3CODE_HOME=$T3CODE_HOME" \
-      --env "CODEX_HOME=$CODEX_HOME" \
-      --env "CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR" \
-      --env "NPM_CONFIG_CACHE=$NPM_CONFIG_CACHE" \
-      --env "NPM_CONFIG_PREFIX=$NPM_CONFIG_PREFIX"
-  fi
-fi

@@ -10,32 +10,7 @@ gopen() {
   open "https://github.com/$url"
 }
 
-# Useful browser commands
-# ask Perplexity something ...
-_ask() {
-  if [ -z "$*" ]; then
-    open "https://www.perplexity.ai/"
-    return
-  fi
-
-  open "https://www.perplexity.ai/search?q=$(jq -nr --arg q "$*" '$q | @uri')"
-}
-
-
-_q() {
-  if [ -z "$*" ]; then
-    open "https://www.perplexity.ai/"
-    return
-  fi
-
-  opencode run -m "opencode/hy3-preview-free" --agent plan --dir /tmp "$*"
-}
-
-alias ask='noglob _ask'
-alias q='noglob _q'
-
-alias todo="vim ~/Github/University/TODO.md"
-alias ptodo="vim ~/Github/Parallx/TODO.md"
+alias todo="vim ~/University_notes/TODO.md"
 alias safari="open /Applications/Safari.app"
 alias showD="defaults write com.apple.finder CreateDesktop -bool true;killall Finder" # show the Dock
 alias hideD="defaults write com.apple.finder CreateDesktop -bool false;killall Finder" # hide the Dock
@@ -51,64 +26,29 @@ pip3-update() (
 )
 alias weather="curl http://wttr.in/trieste"
 alias DSSdelete="find . -name '.DS_Store' -type f -delete"
-
-cat_all() {
-  local recursive=0
-  # Check if the first argument is -r
-  if [ "$1" = "-r" ]; then
-    recursive=1
-    shift
-  fi
-
-  if [ $recursive -eq 1 ]; then
-    # Recursive: find all files in current directory and subdirectories
-    find . -type f | while IFS= read -r f; do
-      echo "Filename: $f"
-      cat "$f"
-      echo
-    done
-  else
-    # Non-recursive: only files in current directory
-    for f in *; do
-      if [ -f "$f" ]; then
-        echo "Filename: $f"
-        cat "$f"
-        echo
-      fi
-    done
-  fi
-}
-
-shome() {
-  cd "$(tmux display-message -pF '#{session_path}')"
-}
+alias icat="kitty +kitten icat"
 
 # Better commands
 alias v="nvim"
 alias vi="nvim"
 alias df="duf"
 alias ps="procs"
-# alias ping="gping"
+alias ping="gping"
 alias cp="cp -iv"
 alias mv="mv -iv"
 alias rm="rm -v"
 alias grep="grep --color"
 alias ls="lsd"
-alias cat='bat'
+
 
 # alias find="fd"
 alias l="lsd -la"
-alias co="codex --yolo"
 alias top='btop'
-alias mpv='mpv --geometry=50%'
 alias history='history 1'
-alias mtype='tt --notheme -showwpm'
 alias intel='arch -arch x86_64'
-alias jl='jupyter lab'
+# alias cat='bat'
 alias oo='cd ~/Documents/second_brain'
 alias ltree='lsd --tree'
-alias openvpn="/opt/homebrew/opt/openvpn/sbin/openvpn"
-alias tmate='tmate -f ~/.config/tmate/tmate.conf'
 
 # Use neovim for vim if present.
 [ -x "$(command -v nvim)" ] && alias vim="nvim" vimdiff="nvim -d"
@@ -125,18 +65,20 @@ alias gco='git checkout'
 alias gd='git diff'
 alias gp='git push'
 alias gr='git remote'
-alias lg='lazygit'
 
 # web searches
+alias rogan="open https://open.spotify.com/show/4rOoJ6Egrf8K2IrywzwOMk"
+alias lex="open https://open.spotify.com/show/2MAi0BvDc6GTFvKFPXnkCL"
+alias chat="open https://web.whatsapp.com/" # Open whatsapp
 alias youtube="open https://www.youtube.com/"
 alias github="open https://github.com/"
+
 
 # Set custom commands
 # Set up fast movement with fuzzy finding
 show_file_or_dir_preview="if [ -d {} ]; then lsd --tree {} --color=always --icon=always | head -200; else bat -n --color=always --line-range :500 {}; fi"
 
-# Change directory in the current shell after the picker returns.
-unalias f 2>/dev/null
+# Set Up zoxide Functions
 f() {
   local directory
   directory=$(tv zoxide --inline "$@") || return
@@ -144,38 +86,15 @@ f() {
   builtin cd -- "$directory"
 }
 
-# 1. Start or switch to a tmux session named after the current directory
-function tmux_start() {
-  local session_name="${PWD##*/}"
-  session_name="${session_name//./_}"
+# Load tmux functions
+if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/scripts/tmux-utils" ]; then
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/scripts/tmux-utils"
+fi
 
-  if [ -n "$TMUX" ]; then
-    if ! tmux has-session -t "$session_name" 2>/dev/null; then
-      TMUX='' tmux new-session -Ad -s "$session_name" -c "$PWD"
-    fi
-    tmux switch-client -t "$session_name"
-  else
-    tmux new-session -As "$session_name" -c "$PWD"
-  fi
-}
-
-# 2. Stop (kill) the current tmux session or the server if not inside tmux
-function tmux_stop() {
-  if [ -n "$TMUX" ]; then
-    tmux kill-session -t "$(tmux display-message -p '#S')"
-  else
-    echo "Not in a tmux session. Killing tmux server."
-    tmux kill-server
-  fi
-}
-
+# Aliases for quick use:
+alias ta='tmux attach'       # shortcut
 alias t='tmux_start'        # start/switch
 alias tq='tmux_stop'        # quit session or server
-
-# ngrok http, but print the public URL (e.g. ngshare 3000)
-ngshare() (
-  set -o pipefail
-  ngrok http "$@" --log stdout --log-format json |
-    jq --unbuffered -r 'if .msg == "started tunnel" then "Public URL: \(.url)"
-      elif .lvl == "eror" or .lvl == "crit" then "ngrok: \(.err // .msg)" else empty end'
-)
+alias tl='tmux_fzf_attach'  # attach via fzf to the listed sessions
+alias tw='tmux_fzf_window'  # switch window via fzf
+alias tk='tmux_fzf_kill'    # kill session via fzf

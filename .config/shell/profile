@@ -1,20 +1,12 @@
 export EDITOR="nvim"
-# export BROWSER="Zen\ Browser"
-# export TERM="xterm-256color"
-
+export BROWSER="open -a Zen %s"
 if [[ "$TERM_PROGRAM" == "ghostty" ]]; then
     export TERM=xterm-256color
 fi
 
-# Adding syntax  highlighting for man pages
-export MANPAGER="nvim +Man!"
-
-# force snacks.nvim to detect Ghostty inside tmux
-export SNACKS_GHOSTTY=1
-
 # clean up
+export ZDOTDIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 export XDG_CONFIG_HOME="$HOME/.config"
-export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"
 export LESSHISTFILE="-"
@@ -22,28 +14,48 @@ export PASSWORD_STORE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/password-store"
 export GOPATH="${XDG_DATA_HOME:-$HOME/.local/share}/go"
 export GNUPGHOME="${XDG_DATA_HOME:-$HOME/.local/share}/gnupg"
 export IPYTHONDIR="${XDG_CONFIG_HOME:-$HOME/.config}/python_libraries/jupyter"
-export MPLCONFIGDIR="${XDG_CONFIG_HOME:-$HOME/.config}/python_libraries/matplotlib"
 export JUPYTER_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/python_libraries/jupyter"
 export GIT_CONFIG_GLOBAL="${XDG_CONFIG_HOME:-$HOME/.config}/git/config"
 export HOMEBREW_BREWFILE="${XDG_CONFIG_HOME:-$HOME/.config}/brewfile/Brewfile"
-export DOCKER_CONFIG="$XDG_CONFIG_HOME/docker"
-export NPM_CONFIG_PREFIX="$XDG_CONFIG_HOME/npm"
-export NPM_CONFIG_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/npm"
-export OLLAMA_MODELS="$XDG_CONFIG_HOME/ollama/models"
-# export CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude"
-
-# Fix for python / nvim
-PATH="$HOME/.local/share/uv/python/cpython-3.13.9-macos-aarch64-none/bin:$PATH"
-
-# Adding lmstudio
-PATH="$PATH:$HOME/.lmstudio/bin"
+export ASCIICAT_DIR="$XDG_CONFIG_HOME/asciicat"
 
 # Adding scripts to path
 PATH="${XDG_CONFIG_HOME:-$HOME/.config}/scripts:$PATH"
 
+# FZF default color theme (Catppuccin Macchiato)
+export FZF_DEFAULT_OPTS='
+--color fg:#cad3f5,bg:#24273a,hl:#ed8796,fg+:#cad3f5,bg+:#363a4f,hl+:#ed8796
+--color pointer:#f4dbd6,info:#c6a0f6,spinner:#f4dbd6,header:#ed8796,prompt:#c6a0f6,marker:#b7bdf8'
+
+
 # Homebrew PATH
 PATH="/opt/homebrew/bin:$PATH"
 PATH="/opt/homebrew/sbin:$PATH"
+
+# Adding bin to my path for pipx
+PATH="$HOME/.local/bin:$PATH"
+
+# Bootdev
+PATH="$HOME/.local/share/go/bin:$PATH"
+
+# Keep the first occurrence of each PATH entry.
+typeset -U PATH
+
+export PATH
+
+export MANPAGER="nvim +Man!"
+
+export SNACKS_GHOSTTY=1
+
+export MPLCONFIGDIR="${XDG_CONFIG_HOME:-$HOME/.config}/python_libraries/matplotlib"
+
+export DOCKER_CONFIG="$XDG_CONFIG_HOME/docker"
+
+export NPM_CONFIG_PREFIX="$XDG_CONFIG_HOME/npm"
+
+export NPM_CONFIG_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/npm"
+
+export OLLAMA_MODELS="$XDG_CONFIG_HOME/ollama/models"
 
 # Use installed uv-managed Python 3.13 for Python / nvim.
 if command -v uv >/dev/null 2>&1; then
@@ -52,10 +64,8 @@ if command -v uv >/dev/null 2>&1; then
     unset _config_python
 fi
 
-# Adding local bin to my path for pipx
-PATH="$HOME/.local/bin:$PATH"
 
-# Deduplicate PATH (zsh-compatible)
-typeset -U PATH
-
-export PATH
+# Keep existing application data and logins on this machine.
+export CODEX_HOME="$HOME/.codex"
+unset CLAUDE_CONFIG_DIR # Keep Claude's existing default keychain scope.
+export T3CODE_HOME="$HOME/.t3"

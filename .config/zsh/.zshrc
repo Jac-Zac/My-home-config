@@ -1,17 +1,22 @@
-fastfetch
-
 if [[ ! -o login && -r ~/.zprofile ]]; then
     source ~/.zprofile
 fi
 
-# Allow Ctrl+J and Ctrl+K to pass through to programs like TV
-bindkey -r "^J"
-bindkey -r "^K"
+# Use a random ASCII illustration if one is available.
+if command -v fastfetch >/dev/null; then
+    ascii_art_files=("${ASCIICAT_DIR:-$HOME/.config/asciicat}"/*(N-.))
+    if (( ${#ascii_art_files} )); then
+        fastfetch -l "${ascii_art_files[RANDOM % ${#ascii_art_files} + 1]}"
+    else
+        fastfetch
+    fi
+    unset ascii_art_files
+fi
 
 # History in cache directory:
-HISTSIZE=10000
-SAVEHIST=10000
-HISTFILE=${ZDOTDIR}/.zsh_history
+HISTSIZE=5000
+SAVEHIST=5000
+HISTFILE=~/.cache/zsh/zsh_history
 
 # Additional recommended options
 setopt SHARE_HISTORY
@@ -40,10 +45,10 @@ bindkey -v
 export KEYTIMEOUT=1
 
 # Enable searching through history
-# bindkey '^R' history-incremental-pattern-search-backward
+bindkey '^R' history-incremental-pattern-search-backward
 
 # Edit line in vim buffer ctrl-v
-# autoload edit-command-line; zle -N edit-command-line
+autoload edit-command-line; zle -N edit-command-line
 # bindkey '^v' edit-command-line
 # Enter vim buffer from normal mode
 autoload -U edit-command-line && zle -N edit-command-line && bindkey -M vicmd "^v" edit-command-line
@@ -57,7 +62,6 @@ bindkey -M menuselect 'left' vi-backward-char
 bindkey -M menuselect 'down' vi-down-line-or-history
 bindkey -M menuselect 'up' vi-up-line-or-history
 bindkey -M menuselect 'right' vi-forward-char
-
 # Fix backspace bug when switching modes
 bindkey "^?" backward-delete-char
 
@@ -98,25 +102,53 @@ zle-line-init() {
 }
 zle -N zle-line-init
 echo -ne '\e[5 q' # Use beam shape cursor on startup.
+precmd() { echo -ne '\e[5 q' ;} # Use beam shape cursor for each new prompt.
 
-# Disable annoying sounds 
+# Control bindings for programs
+#
+# bindkey -s "^g" "lc\n"
+bindkey -s "^h" "history 1\n"
+bindkey -s "^l" "clear\n"
+
+# Disable annoying sounds
 unsetopt BEEP
+
+# Load fzf configurations
+[ -f ~/.config/fzf/fzf.zsh ] && source ~/.config/fzf/fzf.zsh
 
 # zsh auto-suggestion
 source $HOME/.config/shell/zsh-autosuggestions/zsh-autosuggestions.zsh
 
-# Load powerlevel10k 
+# Load powerlevel10k
 source $HOME/.config/shell/powerlevel10k/powerlevel10k.zsh-theme
 
 # zsh syntax highlighting
-source $HOME/.config/shell/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+if [[ -r "$HOME/.config/shell/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" ]]; then
+    source "$HOME/.config/shell/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+else
+    source "$HOME/.config/shell/fast-syntax-highlighting/F-Sy-H.plugin.zsh"
+fi
 
 # # To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
 [[ ! -f ~/.config/zsh/.p10k.zsh ]] || source ~/.config/zsh/.p10k.zsh
 
+# Set bindings
+bindkey -s ^f "f\n"
+bindkey -s "^g" 'lazygit\n'
+bindkey -s ^t "t\n"
+
+# Recent files search
+function snack_recent_widget() {
+  nvim +":lua require('snacks').picker.recent()"
+}
+zle -N snack_recent_widget
+bindkey '^V' snack_recent_widget
+
 # To add zoxide
 eval "$(zoxide init zsh)"
 
-# Tv shell integration
-# eval "$(tv init zsh)"
-eval "$(tv init zsh | sed 's/history -n -1 0/fc -ln -1 0/')"
+# Television history integration; retain Tina's Ctrl+T tmux shortcut.
+if command -v tv >/dev/null; then
+    eval "$(tv init zsh | sed 's/history -n -1 0/fc -ln -1 0/')"
+    bindkey -s ^t "t\n"
+fi

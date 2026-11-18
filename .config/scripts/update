@@ -14,5 +14,5 @@ done
 tv update-channels
 
 brew doctor
-mole
+# Run mole explicitly when you want interactive disk cleanup.
 

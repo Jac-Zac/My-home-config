@@ -103,11 +103,10 @@ _syncConfig_() {
   if [ -e "$HOME/.config/zed/settings.json" ]; then
     exclude=--exclude=/zed/settings.json
   fi
-  _link_ "$HOME/.config/shell/profile" "$HOME/.zprofile"
-
   local changes
   changes=$(rsync -aicn ${exclude:+"$exclude"} --from0 --files-from=<(git -C "$REPO/.config" ls-files -z -- .) \
-    "$REPO/.config/" "$HOME/.config/" | grep '^[>c]' || true)
+    "$REPO/.config/" "$HOME/.config/") || return $?
+  changes=$(printf '%s\n' "$changes" | grep '^[>c]' || true)
   if [ -z "$changes" ]; then
     _ok_ "Config already up to date"
   else
@@ -127,9 +126,13 @@ _syncConfig_() {
     done
     rsync -ac ${exclude:+"$exclude"} --from0 --files-from=<(git -C "$REPO/.config" ls-files -z -- .) \
       --backup --suffix=".before-$STAMP" \
-      "$REPO/.config/" "$HOME/.config/"
+      "$REPO/.config/" "$HOME/.config/" || return $?
     _ok_ "Config synced (overwritten files backed up with suffix .before-$STAMP)"
   fi
+
+  _link_ "$HOME/.config/shell/profile" "$HOME/.zprofile" || return $?
+  # Fresh non-login shells do not read .zprofile to discover ZDOTDIR.
+  _link_ "$HOME/.config/zsh/.zshrc" "$HOME/.zshrc"
 }
 
 # Login apps need the same paths as terminal shells.

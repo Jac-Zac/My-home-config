@@ -3,13 +3,13 @@
 
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-  "logo": {
-    "padding": {
-      "top": 1,
-      "right": 4,
-      "left": 1,
-    },
-  },
+  // "logo": {
+  //   "padding": {
+  //     "top": 1,
+  //     "right": 4,
+  //     "left": 1,
+  //   },
+  // },
   "display": {
     "separator": "  ",
     "constants": ["──────────────────────────────"],
@@ -39,7 +39,6 @@
       "type": "custom",
       "format": "┌{$1}{$1}┐",
       "outputColor": "90",
-      // "outputColor": "39",
     },
     "break",
     {
@@ -110,12 +109,8 @@
       "keyColor": "green",
       "percent": {
         "type": 3,
-        "green": 50,
-        "yellow": 20,
-      },
-      "outputColor": {
-        "Charging": "blue",
-        "default": "white",
+        "green": 30,
+        "yellow": 70,
       },
       "format": "{capacity-bar} [{time-hours} h, {time-minutes} min] [{status}]",
     },
@@ -134,20 +129,20 @@
         "green": 30, // values below 30% are green
         "yellow": 70, // 30-70% yellow, above 70% red
       },
-      // "format": "{name} ({volume-percentage})",
       "format": "{volume-percentage-bar} {name}",
+      // "format": "{name} ({volume-percentage})",
       "keyColor": "blue",
     },
     // "format": "{volume-percentage-bar} {name}",
     {
-      "type": "brightness",
-      "key": "└ └󰃠", // pick any icon you like
+      "type": "wifi",
+      "key": "└ └{icon}",
       "percent": {
-        "type": 3, // 3 = number + bar
-        "green": 40, // below 40% = green
-        "yellow": 75, // 40–75% = yellow, above 75% = red
+        "type": 3,
+        "green": 30,
+        "yellow": 70,
       },
-      "format": "{percentage-bar} Brightness level {percentage}", // add {name} if you want the display name
+      "format": "{signal-quality-bar} Status -> {status}",
       "keyColor": "blue",
     },
     // "break",
@@ -171,7 +166,6 @@
       "type": "custom",
       "format": "└{$1}{$1}┘",
       "outputColor": "90",
-      // "outputColor": "39",
     },
     // "break",
     {

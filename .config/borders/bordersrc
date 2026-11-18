@@ -1,11 +1,11 @@
 #!/bin/bash
-# JankyBorders: matches the previous look (Nord green active, grey inactive).
+
 options=(
-  style=round
-  width=3.0
-  hidpi=on
-  order=above
-  active_color=0xffa3be8c
-  inactive_color=0xff4c566a
+	style=round
+	width=3.0
+	hidpi=on # Enables high resolution borders
+	active_color=0xFFF5BDE6
+	inactive_color=0x80B7BDF8
 )
+
 borders "${options[@]}"

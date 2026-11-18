@@ -1,10 +1,8 @@
 # rift config. Reference: https://acsandmann.github.io/rift-docs/reference/configuration/
 #
-# rift workspaces are *virtual* and 0-based (cmd-1 -> workspace 0); each macOS
-# desktop has its own set. The main display (menu bar) = bsp, cmd-shift-s
-# turns a workspace into the scrolling "strip"; any other display (the laptop
-# when docked) is always the strip (enforced by sketchybar/helpers/rift.lua,
-# keys in strip_key.sh and strip_move.sh).
+# Each macOS desktop has its own Rift workspaces (cmd-1 -> workspace 0).
+# BSP is the default on both displays. Use cmd-shift-s to make the current
+# workspace scrolling and cmd-shift-b to return it to BSP.
 
 [settings]
 animate = false
@@ -126,6 +124,7 @@ drop_zone_fraction = 0.25
 preview = true
 
 [virtual_workspaces]
+mode = "per_display"
 enabled = true
 default_workspace_count = 9 # cmd-1 .. cmd-9
 auto_assign_windows = true
@@ -141,7 +140,8 @@ workspace_rules = []
 app_rules = [
   # Placement
   { app_id = "com.mitchellh.ghostty", workspace = 1 },           # 02 terminal
-  { app_id = "com.t3tools.t3code", workspace = 2, focus = true }, # 03 T3 Code
+  { app_id = "com.openai.codex", workspace = 2 },                # 03 Codex
+  { app_id = "com.anthropic.claudefordesktop", workspace = 3 },  # 04 Claude
   { app_id = "com.tinyspeck.slackmacgap", workspace = 4 },       # 05 Slack
   # WhatsApp: no rule, opens on the current workspace (cmd-m)
 
@@ -167,7 +167,7 @@ hyper = "Ctrl + Alt + Meta"
 [keys]
 # ---- apps ----
 "Meta + Shift + Enter" = { exec = ["open", "-a", "Ghostty"] }
-"Meta + 0" = { exec = ["open", "-a", "/Applications/Helium.app"] }
+"Meta + 0" = { exec = ["open", "-a", "/Applications/Zen.app"] }
 "Meta + M" = { exec = ["open", "-a", "/Applications/WhatsApp.app"] }
 "Meta + G" = { exec = ["open", "-a", "/Applications/T3 Code (Beta).app"] }
 
@@ -211,8 +211,8 @@ hyper = "Ctrl + Alt + Meta"
 "Meta + Shift + 8" = { move_window_to_workspace = { workspace = 7, follow = true } }
 "Meta + Shift + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
 
-# cmd-shift-up / cmd-shift-down: move window to the display above (external) /
-# below (laptop). Dragging Helium/Ghostty there snaps back; alt-drag works.
+# cmd-shift-up / cmd-shift-down move the window to the display above or below.
+# Arrange the external monitor above the laptop in macOS for these shortcuts.
 "Meta + ArrowUp" = "show_mission_control_all" # workspace overview
 "Meta + Shift + ArrowUp" = { move_window_to_display = { selector = "up" } }
 "Meta + Shift + ArrowDown" = { move_window_to_display = { selector = "down" } }

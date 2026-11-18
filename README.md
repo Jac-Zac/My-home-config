@@ -40,7 +40,7 @@
 - **Font** • [`Inconsolata Nerd`](https://github.com/ryanoasis/nerd-fonts)
 - **System information** • [`fastfetch`](https://github.com/fastfetch-cli/fastfetch)
 - **Launcher** • [`Raycast`](https://www.raycast.com/)
-- **Browser** • [`Helium`](https://github.com/imputnet/helium)
+- **Browser** • [`Zen`](https://www.zen-browser.app/)
 - **Wallpapers** • [`Southern Live Oak`](https://www.unitus.it/wp-content/uploads/2024/09/pexels-veeterzy-38136-scaled.jpg)
 
 ## Motivation 💭
@@ -106,10 +106,9 @@ _You can also edit your prompt in the [`~/.config/zsh/.p10k.zsh`](.config/zsh/.p
 
 > I use [`Television`](https://github.com/alexpasmantier/television) as my fuzzy finder with the [`sesh`](https://github.com/joshmedeski/sesh) channel for session management.
 
-- Press `prefix + s` in tmux to open the sesh session picker
-- Press `prefix + t` to jump between windows of the current session (custom `tmux-session-windows` channel)
-- Press `prefix + S` to pick an SSH host and create or switch to its tmux session
-- Television also provides shell integration with `Ctrl+T` for file picking and `Ctrl+R` for history
+- Press `prefix + t` in tmux to open the existing fzf/sesh session picker
+- Press `prefix + s` to pick an SSH host with Television and create or switch to its tmux session
+- `Ctrl+T` keeps the shell shortcut for starting tmux; `Ctrl+R` opens Television history
 
 ### Recommended Configuration
 
@@ -129,7 +128,7 @@ tv update-channels
 <details>
 	<summary><strong>Helium Browser</strong></summary>
 
-> [`Helium`](https://github.com/imputnet/helium) is a privacy-first, fast Chromium-based browser and my main browser (<kbd>command + 0</kbd>). Furthermore use 1.1.1.1 as your DNS Server
+> [`Helium`](https://github.com/imputnet/helium) is a privacy-focused Chromium browser.
 
 - Privacy-focused with uBlock Origin built in
 - No bloat or unnecessary features
@@ -145,9 +144,9 @@ tv update-channels
 </details>
 
 <details>
-	<summary><strong>Zen Browser (secondary)</strong></summary>
+	<summary><strong>Zen Browser</strong></summary>
 
-> I still keep [`Zen`](https://www.zen-browser.app/) around as a Firefox-based alternative. I run it in compact mode with these keybindings:
+> <kbd>command + 0</kbd> opens [`Zen`](https://www.zen-browser.app/). I run it in compact mode with these keybindings:
 
 | Command | Description |
 | ------- | ----------- |
@@ -190,16 +189,16 @@ My Neovim config lives in its own repo: [`astronvim_jaczac`](https://github.com/
 
 > [`rift`](https://github.com/acsandmann/rift) tiles windows and handles every hotkey itself (no skhd, no SIP changes). Config: [`.config/rift`](.config/rift).
 
-- **Workspaces** — rift workspaces are virtual: each macOS desktop has nine of them (`01`–`09` in the bar). Switching is instant because nothing moves between macOS Spaces.
-- **Main display — bsp.** Every new window splits the focused one exactly 50/50. Close one and its neighbour takes the space back. <kbd>cmd + shift + s</kbd> turns the current workspace into the strip.
-- **Second display — the "strip".** When the laptop is connected to a monitor, the display without the menu bar (the laptop) always uses a niri-style scrolling layout: windows sit side by side as columns (one window fills the screen, two are half and half), and the strip scrolls sideways. <kbd>cmd + j/k</kbd> step through the columns and then on to the next workspace.
+- **Workspaces** — each display has its own nine Rift workspaces (`01`–`09` in the bar) on each macOS desktop. Enable **Displays have separate Spaces** under **System Settings → Desktop & Dock → Mission Control**.
+- **Two displays** — set the external monitor as the main display and arrange it above the laptop in macOS. <kbd>cmd + shift + ↑/↓</kbd> moves the focused window to the display above or below.
+- **Layouts** — BSP is the default on both displays. On the laptop, focus a workspace and press <kbd>cmd + shift + s</kbd> to switch it to scrolling. <kbd>cmd + shift + b</kbd> returns it to BSP.
 - **Trackpad** — a three-finger swipe moves between rift workspaces; in the strip it scrolls through the columns first, then carries on to the next workspace. Four fingers still move between macOS desktops.
-- **Other layouts**, per workspace: master-stack (master half + the rest stacked evenly), floating, and back to bsp — see the keybinds below. The bar shows the current one next to the app name.
-- **App rules** — Ghostty opens on `02`, ChatGPT on `03`, Claude on `04`, Slack on `05`. Settings-like apps (System Settings, Finder, Mail, Calculator, Activity Monitor…) always float.
+- **Other layouts**, per workspace: master-stack (master half + the rest stacked evenly) and floating. The bar shows the current layout next to the app name.
+- **App rules** — Ghostty opens on `02`, Codex on `03`, Claude on `04`, Slack on `05`. Settings-like apps (System Settings, Finder, Mail, Calculator, Activity Monitor…) always float.
 - **Mouse** — <kbd>alt</kbd> + drag moves a window; drop it on another to swap them. Resize by dragging window edges.
 - **macOS desktops** — switch with <kbd>ctrl + ←/→</kbd> or a four-finger swipe.
 
-The strip logic lives in [`rift/strip_key.sh`](.config/rift/strip_key.sh) (the keys) and [`sketchybar/helpers/rift.lua`](.config/sketchybar/helpers/rift.lua) (keeps the scrolling layout on the second display). The three-finger swipe needs macOS's own three-finger swipe turned off; `./installer.sh -p` does it.
+The three-finger Rift swipe needs macOS's own three-finger swipe turned off. `./installer.sh -p` sets macOS to use four fingers.
 
 </details>
 
@@ -241,8 +240,9 @@ _Run `./installer.sh -r` on a machine that already has the packages to only rest
 Config sync keeps your existing Zed settings, including SSH connections. Git reads shared
 defaults from `~/.config/git/config`, which includes the untracked `~/.config/git/local`
 for your name, email and personal overrides. Sync preserves your existing Git identity.
-On macOS, the installer also installs a login agent that shares the shell's Claude,
-Codex, T3 and npm paths with apps. Reopen already-running apps to pick up changes.
+The macOS login agent shares Tina's app paths with GUI apps. Codex uses
+`~/.codex`, T3 uses `~/.t3`, and Claude uses its default configuration and
+Keychain scope. Reopen already-running apps to pick up changes.
 
 **Installation Completed !**
 
@@ -259,7 +259,7 @@ _You should try to keep your system up to date, also follow the [`instruction un
 - [`upterm`](https://upterm.dev/) for instant terminal sharing and pair programming
 - [`sesh`](https://github.com/joshmedeski/sesh) to improve my tmux experience
 - [`Television`](https://github.com/alexpasmantier/television) a fast, fuzzy picker for everything (including history with `Ctrl-r`)
-- [`lazygit`](https://github.com/jesseduffield/lazygit) for git (`prefix + g` opens it in a tmux popup)
+- [`lazygit`](https://github.com/jesseduffield/lazygit) for git (<kbd>ctrl + g</kbd> opens it from the shell prompt)
 
 ## Keybinds
 
@@ -274,7 +274,7 @@ All shortcuts, and how they change inside the scrolling strip, are in
 | <kbd>command + shift + b / e / s / f</kbd>     | Layout: bsp / master-stack / scrolling / floating |
 | <kbd>ctrl + ←/→</kbd>               | Previous / next macOS desktop                            |
 | <kbd>command + shift + enter</kbd>  | Terminal (Ghostty)                                       |
-| <kbd>prefix + s</kbd> (tmux, prefix <kbd>ctrl + a</kbd>) | Sesh session picker                 |
+| <kbd>prefix + t</kbd> (tmux, prefix <kbd>ctrl + a</kbd>) | Sesh session picker                 |
 
 ## HPC and remote Linux setup
 

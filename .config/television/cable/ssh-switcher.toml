@@ -18,6 +18,6 @@ description = "Open the selected host's tmux session"
 command = "sh \"$HOME/.config/tmux/scripts/ssh-session.sh\" '{}'"
 mode = "execute"
 
-# Keep the standard Nord UI; only the channel badge uses muted yellow.
+# Catppuccin Mocha yellow channel badge.
 [ui.theme_overrides]
-channel_mode_bg = "#D9C28F"
+channel_mode_bg = "#f9e2af"

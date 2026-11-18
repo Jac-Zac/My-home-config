@@ -1,8 +1,6 @@
 -- Shared Rift state. A short debounce combines event bursts; changes arriving
 -- during a query request one follow-up snapshot. Each CLI has a real timeout.
 -- Each display has its own workspace snapshot and bar association.
--- The main display (menu bar, at 0,0) defaults to bsp (cmd-shift-s opts a
--- workspace into scrolling); every other display always uses the scrolling strip.
 local M = { displays = {} }
 local settings = require("settings")
 local laptop_top, gap_busy = nil, false
@@ -22,7 +20,6 @@ M.quote = quote
 local function apply(displays)
 	M.displays = displays
 	for _, d in ipairs(displays) do
-		d.strip = not d.main
 		-- macOS sometimes stops reserving the laptop's menu/notch area when
 		-- another display becomes primary. Keep the bar plus a 13pt gap clear.
 		if tostring(d.name):find("Built-in", 1, true) and d.native_top then
@@ -39,14 +36,6 @@ local function apply(displays)
 		end
 		for _, ws in ipairs(d.workspaces) do
 			if ws.is_active then d.active = ws end
-		end
-		-- Rift can only change the active display's layout. Never focus
-		-- another display just to configure it, or move any of its windows.
-		if d.is_active_context and d.strip and d.active and d.active.layout_mode ~= "scrolling" then
-			local guard = T .. "rift-cli query displays | jq -e --arg uuid " .. quote(d.uuid)
-				.. " 'any(.[]; .uuid == $uuid and .is_active_context)' >/dev/null"
-			sbar.exec(guard .. " && " .. T .. "rift-cli execute workspace set-layout --workspace-id "
-				.. d.active.index .. " scrolling >/dev/null")
 		end
 	end
 	for _, f in ipairs(listeners) do f(M) end
@@ -78,7 +67,6 @@ local function query()
 				if d.uuid == b.UUID then
 					d.arrangement = b["arrangement-id"]
 					d.native_top = d.frame.origin.y - b.frame.y
-					d.main = b.frame.x == 0 and b.frame.y == 0
 				end
 			end
 			if d.arrangement and d.space then displays[#displays + 1] = d end

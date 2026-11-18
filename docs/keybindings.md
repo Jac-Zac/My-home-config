@@ -14,31 +14,30 @@ Everything here is handled by [rift](https://github.com/acsandmann/rift)
 
 ## Two kinds of workspace
 
-Each macOS desktop has its own nine rift **workspaces** (`01`–`09` in the bar).
-The layout decides what some keys and swipes do:
+Each display has its own nine Rift workspaces (`01`–`09` in the bar) on each
+macOS desktop. BSP is the default. To make a laptop workspace scrolling,
+focus it and press <kbd>command + shift + s</kbd>.
 
-| Where                                    | Layout                     | <kbd>command + j/k</kbd> and swipes act on |
-| ---------------------------------------- | -------------------------- | ------------------------------------------ |
-| **Main display** (the one with the menu bar) | bsp tiling, <kbd>command + shift + s</kbd> for the strip | workspaces |
-| **Second display** (the laptop, when connected to a monitor) — "the strip" | scrolling, set automatically | columns of the strip, then workspaces |
+| Layout | <kbd>command + j/k</kbd> and swipes act on |
+| --- | --- |
+| BSP | Workspaces |
+| Scrolling | Columns, then workspaces at the edges |
 
-You can tell where you are from the bar: the pill after the app name shows the
-layout (`bsp`, `scroll`, `master`, …). The bar always shows all nine
-workspaces.
+The pill after the app name shows the active workspace's layout.
 
 ## Apps
 
 | Keybind                            | Action                  |
 | ---------------------------------- | ----------------------- |
 | <kbd>command + shift + enter</kbd> | Terminal (Ghostty)      |
-| <kbd>command + 0</kbd>             | Browser (Helium)        |
+| <kbd>command + 0</kbd>             | Browser (Zen)           |
 | <kbd>command + m</kbd>             | WhatsApp                |
-| <kbd>command + g</kbd>             | ChatGPT                 |
+| <kbd>command + g</kbd>             | T3 Code                 |
 | <kbd>command + space</kbd>         | Raycast *(Raycast)*     |
 | <kbd>command + w</kbd> / <kbd>command + q</kbd> | Close window / quit app *(macOS)* |
 
-Some apps always open on their own workspace: T3 Code `02`, Ghostty `03`,
-Slack `05`. Settings-like apps (System Settings, Finder, Mail,
+Some apps always open on their own workspace: Ghostty `02`, Codex `03`,
+Claude `04`, Slack `05`. Settings-like apps (System Settings, Finder, Mail,
 Calculator, Activity Monitor…) always float.
 
 ## Windows and workspaces
@@ -54,7 +53,7 @@ Calculator, Activity Monitor…) always float.
 | <kbd>command + shift + t</kbd>     | Float / unfloat the window, centred     | same                                |
 | <kbd>command + shift + m</kbd>     | Maximize the window within the gaps (toggle) | same                           |
 | <kbd>command + shift + o</kbd>     | Cycle all windows in the current workspace, including floating windows | same     |
-| <kbd>command + shift + ↑ / ↓</kbd> | Move window to the display above (external) / below (laptop) | same             |
+| <kbd>command + shift + ↑ / ↓</kbd> | Move window to the display above / below in the macOS arrangement | same             |
 | three-finger swipe                 | Previous / next workspace               | Scroll the columns, then on to the previous / next workspace |
 
 ## The scrolling strip
@@ -75,18 +74,12 @@ right (the [niri](https://github.com/YaLTeR/niri) model).
   is a quick full-screen toggle for one window.
 - **Order**: <kbd>command + shift + h/l</kbd> moves the focused column one
   place left / right.
-- **Workspaces still exist** in the strip — <kbd>command + 1-9</kbd>, the bar
-  (click a number), or past the strip's edge. On the second display each of
-  them is a strip too.
+- **Workspaces** — use <kbd>command + 1-9</kbd>, click a number in the bar,
+  or continue past the strip's edge.
 
-How it works: [`sketchybar/helpers/rift.lua`](../.config/sketchybar/helpers/rift.lua)
-switches the second display's workspaces to the scrolling layout;
-[`rift/strip_key.sh`](../.config/rift/strip_key.sh) and
-[`strip_move.sh`](../.config/rift/strip_move.sh) make <kbd>j/k</kbd> walk the
-columns in any scrolling workspace; the swipes are rift's own gestures in
-[`config.toml`](../.config/rift/config.toml). (If sketchybar isn't running, the
-second display isn't switched to scrolling automatically — use
-<kbd>command + shift + s</kbd>.)
+[`strip_key.sh`](../.config/rift/strip_key.sh) and
+[`strip_move.sh`](../.config/rift/strip_move.sh) handle the column shortcuts.
+Rift handles swipes through [`config.toml`](../.config/rift/config.toml).
 
 ## Layouts
 
@@ -97,7 +90,7 @@ These change the **current workspace** only.
 | <kbd>command + shift + b</kbd>     | **bsp** — every new window halves the focused one, 50/50 |
 | <kbd>command + shift + e</kbd>     | **master-stack** — master on the left half, the rest stacked evenly on the right |
 | <kbd>command + shift + p</kbd>     | Master-stack: make the focused window the master         |
-| <kbd>command + shift + s</kbd>     | **scrolling** strip (automatic on the second display)    |
+| <kbd>command + shift + s</kbd>     | **scrolling** strip for the current workspace    |
 | <kbd>command + shift + f</kbd>     | **floating** — rift stops tiling this workspace          |
 
 bsp never rebalances on its own: with three windows you get ½ / ¼ / ¼, and a
@@ -119,11 +112,9 @@ tmux prefix is <kbd>ctrl + a</kbd>.
 
 | Keybind                     | Action                    |
 | --------------------------- | ------------------------- |
-| <kbd>prefix + s</kbd>       | Sesh session picker (tv)  |
-| <kbd>prefix + t</kbd>       | Window picker (tv)        |
-| <kbd>prefix + S</kbd>       | SSH host picker (tv)      |
+| <kbd>prefix + t</kbd>       | Sesh session picker (fzf) |
+| <kbd>prefix + s</kbd>       | SSH host picker (tv)      |
 | <kbd>prefix + L</kbd>       | Last sesh session         |
-| <kbd>prefix + g</kbd>       | lazygit popup             |
-| <kbd>prefix + j / k</kbd>   | Next / previous window    |
-| <kbd>ctrl + t</kbd>         | Shell autocomplete (tv)   |
+| <kbd>prefix + H</kbd>       | Previous window           |
+| <kbd>ctrl + t</kbd>         | Start/switch tmux session  |
 | <kbd>ctrl + r</kbd>         | Shell history (tv)        |

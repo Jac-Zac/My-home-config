@@ -56,6 +56,19 @@ class InstallerTests(unittest.TestCase):
                          (ROOT / '.config/zed/settings.json').read_bytes())
         self.assertFalse((self.home / '.config/git/local').exists())
 
+    def test_fresh_non_login_shell_reads_config(self):
+        rc = self.repo / '.config/zsh/.zshrc'
+        rc.parent.mkdir(parents=True)
+        rc.write_text('export STARTUP_CHECK=loaded\n')
+        subprocess.run(['git', '-C', str(self.repo), 'add', '.config/zsh/.zshrc'], check=True)
+        self.run_installer('_syncConfig_')
+        env = dict(self.env)
+        env.pop('ZDOTDIR', None)
+        env.pop('STARTUP_CHECK', None)
+        result = subprocess.check_output(['/bin/zsh', '-dic', 'print -r -- $STARTUP_CHECK'],
+                                         env=env, text=True)
+        self.assertEqual(result.strip(), 'loaded')
+
     def test_linux_uses_hpc_setup_only(self):
         setup = self.repo / 'HPC_config/setup.sh'
         setup.parent.mkdir()
