@@ -1,4 +1,4 @@
-#!/opt/homebrew/opt/lua@5.4/bin/lua
+#!/opt/homebrew/opt/lua/bin/lua
 
 -- Set the module path; helpers are built after the bar's first paint.
 require("helpers")

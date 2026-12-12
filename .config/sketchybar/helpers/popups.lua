@@ -5,7 +5,7 @@ local ul = require("helpers.underline")
 
 local M = {}
 local owners = {}
-local CLICKAWAY = os.getenv("HOME") .. "/.config/sketchybar/helpers/clickaway"
+local watchers = require("helpers.watchers")
 
 -- extra: more bar items sharing the underline (e.g. the clock next to the date)
 function M.track(name, target, extra)
@@ -20,7 +20,7 @@ function M.close_others(name)
 			for _, e in ipairs(o.extra) do ul.hide(e) end
 		end
 	end
-	if name == nil then sbar.exec("pkill -x clickaway") end
+	if name == nil then M.disarm() end
 end
 
 function M.close_all()
@@ -29,7 +29,11 @@ end
 
 -- called right after a popup opens: (re)arm the single click-away watcher
 function M.arm()
-	sbar.exec("pkill -x clickaway; nohup " .. CLICKAWAY .. " sketchybar --trigger popups_close >/dev/null 2>&1 &")
+	watchers.start("clickaway", "popups_close")
+end
+
+function M.disarm()
+	watchers.stop("clickaway sketchybar --trigger popups_close")
 end
 
 local watcher = sbar.add("item", { drawing = false, updates = true })

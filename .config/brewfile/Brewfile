@@ -1,8 +1,6 @@
 tap "acsandmann/tap"
-tap "crissnb/dynamicisland"
 tap "felixkratz/formulae"
 tap "fwartner/tap"
-tap "asmvik/formulae"
 brew "autojump"
 brew "btop"
 brew "duf"
@@ -30,18 +28,17 @@ cask "kitty"
 cask "sf-symbols"
 cask "skim"
 
-# Session and history picker
+# Session picker and history
 brew "television"
 
 brew "tmux"
 brew "sesh"
 brew "zoxide"
 brew "fd"
-brew "jq"
+brew "jq" unless File.executable?("/usr/bin/jq")
 brew "bat"
 brew "uv"
-brew "lua@5.4"
-brew "switchaudio-osx"
+brew "lua"
 brew "acsandmann/tap/rift"
 cask "ghostty"
 cask "zen"

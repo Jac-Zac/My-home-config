@@ -8,8 +8,11 @@ if [ -z "$RIFT_RESTART_DETACHED" ]; then
 	exec /usr/bin/perl -MPOSIX -e 'fork and exit; POSIX::setsid(); exec @ARGV' "$0" "$@" </dev/null >/dev/null 2>&1
 fi
 d=gui/$(id -u)
-# kickstart -k = kill + start in one step (what `rift service restart` and
-# `brew services restart` do underneath, minus brew's ~1s ruby startup)
-launchctl kickstart -k "$d/git.acsandmann.rift"
-launchctl kickstart -k "$d/sh.brew.borders"
-launchctl kickstart -k "$d/sh.brew.sketchybar"
+rc=0
+for service in rift borders sketchybar; do
+    launchctl kickstart -k "$d/sh.brew.$service" || {
+        logger -t rift-restart "Could not restart sh.brew.$service"
+        rc=1
+    }
+done
+exit "$rc"

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/zsh
 
 # Aliases
 gopen() {
@@ -12,8 +12,8 @@ gopen() {
 
 alias todo="vim ~/University_notes/TODO.md"
 alias safari="open /Applications/Safari.app"
-alias showD="defaults write com.apple.finder CreateDesktop -bool true;killall Finder" # show the Dock
-alias hideD="defaults write com.apple.finder CreateDesktop -bool false;killall Finder" # hide the Dock
+alias showD="defaults write com.apple.finder CreateDesktop -bool true;killall Finder"
+alias hideD="defaults write com.apple.finder CreateDesktop -bool false;killall Finder"
 alias noDSS="defaults write com.apple.desktopservices DSDontWriteNetworkStores true"
 alias locate_update="sudo /usr/libexec/locate.updatedb" # Update locate database
 unalias pip3-update 2>/dev/null
@@ -24,7 +24,7 @@ pip3-update() (
   [ -n "$packages" ] || return 0
   printf '%s\n' "$packages" | xargs pip3 install --upgrade
 )
-alias weather="curl http://wttr.in/trieste"
+alias weather="curl https://wttr.in/trieste"
 alias DSSdelete="find . -name '.DS_Store' -type f -delete"
 alias icat="kitty +kitten icat"
 
@@ -40,13 +40,10 @@ alias rm="rm -v"
 alias grep="grep --color"
 alias ls="lsd"
 
-
-# alias find="fd"
 alias l="lsd -la"
 alias top='btop'
 alias history='history 1'
 alias intel='arch -arch x86_64'
-# alias cat='bat'
 alias oo='cd ~/Documents/second_brain'
 alias ltree='lsd --tree'
 
@@ -59,7 +56,6 @@ alias g='git'
 alias gs='git status'
 alias gaa='git add --all'
 alias gb='git branch'
-alias gst='git status'
 alias gcam='git commit -a -m'
 alias gco='git checkout'
 alias gd='git diff'
@@ -73,10 +69,6 @@ alias chat="open https://web.whatsapp.com/" # Open whatsapp
 alias youtube="open https://www.youtube.com/"
 alias github="open https://github.com/"
 
-
-# Set custom commands
-# Set up fast movement with fuzzy finding
-show_file_or_dir_preview="if [ -d {} ]; then lsd --tree {} --color=always --icon=always | head -200; else bat -n --color=always --line-range :500 {}; fi"
 
 # Set Up zoxide Functions
 f() {
@@ -94,7 +86,11 @@ fi
 # Aliases for quick use:
 alias ta='tmux attach'       # shortcut
 alias t='tmux_start'        # start/switch
-alias tq='tmux_stop'        # quit session or server
+alias tq='tmux_stop'        # quit this session only
 alias tl='tmux_fzf_attach'  # attach via fzf to the listed sessions
 alias tw='tmux_fzf_window'  # switch window via fzf
 alias tk='tmux_fzf_kill'    # kill session via fzf
+
+if [[ -r "$HOME/.config/aliases/local.zsh" ]]; then
+  source "$HOME/.config/aliases/local.zsh"
+fi

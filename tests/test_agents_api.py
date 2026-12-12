@@ -16,6 +16,36 @@ spec.loader.exec_module(api)
 
 
 class CredentialTests(unittest.TestCase):
+    def test_expiry_leaves_login_and_cached_limits_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            auth, cache = Path(tmp) / 'auth.json', Path(tmp) / 'limits.json'
+            login = json.dumps({'tokens': dict(access_token='expired', account_id='test', refresh_token='private')})
+            auth.write_text(login)
+            cache.write_text('last good result')
+            error = api.urllib.error.HTTPError('https://example.org', 401, 'expired', {}, None)
+            with patch.object(api, 'CODEX_AUTH', str(auth)), patch.object(api, 'CODEX_OUT', str(cache)), \
+                    patch.object(api.urllib.request, 'urlopen', side_effect=error) as request, \
+                    contextlib.redirect_stderr(io.StringIO()):
+                self.assertFalse(api.fetch_codex())
+                request.assert_called_once()
+                self.assertGreater(api.backoff_left(str(cache)), 0)
+            self.assertEqual(auth.read_text(), login)
+            self.assertEqual(cache.read_text(), 'last good result')
+
+    def test_limit_cache_is_private_and_minimal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            auth, cache = Path(tmp) / 'auth.json', Path(tmp) / 'limits.json'
+            auth.write_text(json.dumps({'tokens': dict(access_token='fake', account_id='test')}))
+            data = dict(account_id='test', email='a@example.org', plan_type='example',
+                        rate_limit={'primary_window': {'used_percent': 42, 'limit_window_seconds': 18000}})
+            with patch.object(api, 'CODEX_AUTH', str(auth)), patch.object(api, 'CODEX_OUT', str(cache)), \
+                    patch.object(api.urllib.request, 'urlopen') as request, contextlib.redirect_stdout(io.StringIO()):
+                request.return_value.__enter__.return_value.read.return_value = json.dumps(data).encode()
+                self.assertTrue(api.fetch_codex())
+            self.assertEqual(set(json.loads(cache.read_text())), {'t', 'cx5', 'cx5r'})
+            self.assertEqual(cache.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(set(Path(tmp).iterdir()), {auth, cache})
+
     def test_environment_then_launchctl_then_default(self):
         with patch.dict(os.environ, {'CODEX_HOME': '/custom/codex'}, clear=True), \
                 patch.object(api.subprocess, 'run') as run:

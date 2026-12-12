@@ -295,7 +295,7 @@ function Pop:close()
 		self.anchor:set({ popup = { drawing = false } })
 		for _, t in ipairs(self.uls) do ul.hide(t) end
 	end)
-	sbar.exec("pkill -x clickaway") -- popups are exclusive: nothing else is open
+	popups.disarm()
 end
 
 function Pop:open()

@@ -78,7 +78,7 @@ local function refresh_devices()
 		end
 		-- Paired-but-unconnected Bluetooth: click connects, then switches.
 		-- Find-My-only beacons can't connect.
-		P.exec(AUDIO .. " bt", function(bt_out)
+		P.exec("perl -e 'alarm 12; exec @ARGV' " .. AUDIO .. " bt", function(bt_out)
 			for addr, name in (bt_out or ""):gmatch("([^\t\n]+)\t([^\n]+)") do
 				if not name:find(" %- Find My$") and i < MAXDEV then
 					i = i + 1
@@ -143,7 +143,6 @@ pop:on_click(settings_row, "open 'x-apple.systempreferences:com.apple.Sound-Sett
 -- CoreAudio watcher (resident): fires volume_refresh on mute or
 -- default-device change. Killed and respawned on every reload so no
 -- orphans accumulate; it also exits itself when sketchybar is gone.
-sbar.exec("pkill -f '^/[^ ]*/helpers/audio watch'; nohup " .. AUDIO .. " watch 'sketchybar --trigger volume_refresh' >/dev/null 2>&1 &")
+require("helpers.watchers").start("audio watch", "volume_refresh")
 
-refresh_volume(false) -- bar glyph now; the device scan (~4s) after the first paint
-P.later(refresh_devices)
+refresh_volume(false) -- scan Bluetooth devices only when the popup opens

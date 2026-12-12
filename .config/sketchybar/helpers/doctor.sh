@@ -9,9 +9,9 @@ info() { printf '  · %s\n' "$1"; }
 font() { ls "$HOME/Library/Fonts" /Library/Fonts 2>/dev/null | grep -qi "$1"; }
 
 echo "Required"
-pgrep -x sketchybar >/dev/null && pass "sketchybar running" || fix "sketchybar not running" "brew services start sketchybar"
-[ -x /opt/homebrew/opt/lua@5.4/bin/lua ] && pass "Lua 5.4" || fix "Lua 5.4 missing" "brew install lua@5.4"
-[ -f "$HOME/.local/share/sketchybar_lua/sketchybar.so" ] && pass "SbarLua" || fix "SbarLua missing" "bash $DIR/helpers/install.sh"
+pgrep -x sketchybar >/dev/null && pass "sketchybar running" || fix "sketchybar not running" "bash $DIR/helpers/service.sh"
+/opt/homebrew/opt/lua/bin/lua -e 'assert(_VERSION == "Lua 5.5")' 2>/dev/null && pass "Lua 5.5" || fix "Lua 5.5 missing" "brew install lua"
+[ -f "$HOME/.local/share/sketchybar_lua/5.5/sketchybar.so" ] && pass "SbarLua" || fix "SbarLua missing" "bash $DIR/helpers/install.sh"
 font "SF-Pro" && pass "SF Pro" || fix "SF Pro font missing" "brew install --cask font-sf-pro"
 font "SF-Mono" && pass "SF Mono" || fix "SF Mono font missing" "brew install --cask font-sf-mono"
 font "HackNerdFont" && pass "Hack Nerd Font" || fix "Hack Nerd Font missing (agent, Wi-Fi, device glyphs)" "brew install --cask font-hack-nerd-font"

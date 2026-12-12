@@ -14,6 +14,7 @@ local M = {
 	pink = 0xfff5c2e7,
 	blush = 0xfff9d5ec, -- softer pink (pink lifted toward white)
 	rosewater = 0xfff5e0dc,
+	blue = 0xff89b4fa,
 	green = 0xffa6e3a1,
 	yellow = 0xfff9e2af,
 	peach = 0xfffab387,

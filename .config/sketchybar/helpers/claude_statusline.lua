@@ -1,4 +1,4 @@
-#!/opt/homebrew/opt/lua@5.4/bin/lua
+#!/opt/homebrew/opt/lua/bin/lua
 --[[ Claude Code statusline hook: the freshest Claude usage source for the bar.
 
 Claude Code pipes session JSON to its statusLine command on every update; for

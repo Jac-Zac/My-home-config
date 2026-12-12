@@ -32,7 +32,7 @@ The pill after the app name shows the active workspace's layout.
 | <kbd>command + shift + enter</kbd> | Terminal (Ghostty)      |
 | <kbd>command + 0</kbd>             | Browser (Zen)           |
 | <kbd>command + m</kbd>             | WhatsApp                |
-| <kbd>command + g</kbd>             | T3 Code                 |
+| <kbd>command + g</kbd>             | T3 Code (Beta)          |
 | <kbd>command + space</kbd>         | Raycast *(Raycast)*     |
 | <kbd>command + w</kbd> / <kbd>command + q</kbd> | Close window / quit app *(macOS)* |
 
@@ -44,6 +44,7 @@ Calculator, Activity Monitor…) always float.
 
 | Keybind                            | bsp                                     | In the strip                        |
 | ---------------------------------- | --------------------------------------- | ----------------------------------- |
+| <kbd>command + ↑</kbd>             | Workspace overview                      | Workspace overview                   |
 | <kbd>command + h / l</kbd>         | Focus window left / right               | Focus column left / right           |
 | <kbd>command + shift + h / l</kbd> | Swap window with its left / right neighbour | Move column one place left / right |
 | <kbd>command + 1-9</kbd>           | Go to workspace 1-9                     | same                                |
@@ -108,7 +109,7 @@ manual resize stays until windows close. Master-stack is the balanced option.
 
 ## tmux and shell
 
-tmux prefix is <kbd>ctrl + a</kbd>.
+The tmux prefix is <kbd>ctrl + a</kbd>. Ghostty maps <kbd>command + t</kbd> to the fzf/sesh picker and <kbd>command + s</kbd> to the SSH launcher.
 
 | Keybind                     | Action                    |
 | --------------------------- | ------------------------- |

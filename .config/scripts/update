@@ -11,8 +11,5 @@ for plugin in fast-syntax-highlighting powerlevel10k zsh-autosuggestions; do
   git -C ~/.config/shell/$plugin pull --ff-only --quiet
 done
 ~/.config/tmux/plugins/tpm/bin/update_plugins all
-tv update-channels
 
 brew doctor
-# Run mole explicitly when you want interactive disk cleanup.
-

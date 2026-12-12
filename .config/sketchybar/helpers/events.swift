@@ -13,9 +13,11 @@ let s = EKEventStore()
 
 func authorized() -> Bool {
   let st = EKEventStore.authorizationStatus(for: .event)
-  if #available(macOS 14.0, *) { if st == .fullAccess { return true } }
-  if st == .authorized { return true }
-  guard st == .notDetermined else { return false }
+  if #available(macOS 14.0, *) {
+    if st == .fullAccess { return true }
+  } else if st == .authorized { return true }
+  // Never wait on a permission dialog during login or background refresh.
+  guard st == .notDetermined, CommandLine.arguments.last == "--request-access" else { return false }
   let sem = DispatchSemaphore(value: 0)
   var ok = false
   if #available(macOS 14.0, *) {

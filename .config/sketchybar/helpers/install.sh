@@ -1,31 +1,35 @@
 #!/bin/bash
-# Fresh-machine setup for this config. Run from the clone at ~/.config/sketchybar:
-#   bash ~/.config/sketchybar/helpers/install.sh
+# Standalone setup, or just the build step after Homebrew Bundle.
 set -euo pipefail
+dir="$(cd "$(dirname "$0")" && pwd)"
+if [[ $# == 0 ]]; then
+  brew tap felixkratz/formulae
+  brew trust --formula felixkratz/formulae/sketchybar
+  brew install felixkratz/formulae/sketchybar lua
+  [[ -x /usr/bin/jq ]] || brew install jq
+  brew install --cask sf-symbols font-sf-pro font-sf-mono font-hack-nerd-font
+fi
 
-DIR="$HOME/.config/sketchybar"
-[ "$(cd "$(dirname "$0")/.." && pwd)" = "$DIR" ] || { echo "Clone this repo to $DIR first (paths are fixed)."; exit 1; }
-command -v brew >/dev/null || { echo "Install Homebrew first: https://brew.sh"; exit 1; }
-xcode-select -p >/dev/null 2>&1 || { echo "Install Xcode Command Line Tools first: xcode-select --install"; exit 1; }
-
-# Bar + Lua 5.4 (sketchybarrc runs /opt/homebrew/opt/lua@5.4; plain `lua` is 5.5 now)
-brew tap FelixKratz/formulae
-brew install sketchybar lua@5.4
-
-# Fonts: SF Pro/Mono + SF Symbols (text, icons), Hack Nerd Font (Claude/OpenAI,
-# Wi-Fi, speaker glyphs)
-brew install --cask sf-symbols font-sf-pro font-sf-mono font-hack-nerd-font
-
-# SbarLua (the Lua module sketchybarrc loads)
-TMP=$(mktemp -d)
-git clone --depth 1 https://github.com/FelixKratz/SbarLua.git "$TMP/SbarLua"
-make -C "$TMP/SbarLua" install
-rm -rf "$TMP"
-
-# Helper binaries (menus, audio, calendar events, keyboard switch)
-make -C "$DIR/helpers"
-
-brew services restart sketchybar
-
-echo
-bash "$DIR/helpers/doctor.sh"
+# SbarLua embeds Lua. Keep other versions available for rollback.
+lua=/opt/homebrew/opt/lua/bin/lua
+"$lua" -e 'assert(_VERSION == "Lua 5.5", "This SbarLua build requires Lua 5.5")'
+rev=dba9cc421b868c918d5c23c408544a28aadf2f2f
+module="$HOME/.local/share/sketchybar_lua/5.5"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+if [[ ! -f "$module/$rev" || ! -f "$module/sketchybar.so" ]]; then
+  git init -q "$tmp/src"
+  git -C "$tmp/src" fetch --quiet --depth=1 https://github.com/FelixKratz/SbarLua.git "$rev"
+  git -C "$tmp/src" checkout --quiet --detach "$rev"
+  make -j2 -C "$tmp/src" install INSTALL_DIR="$tmp/module"
+  LUA_CPATH="$tmp/module/?.so" "$lua" -e 'assert(require("sketchybar").exec)'
+  mkdir -p "$module"
+  install -m 755 "$tmp/module/sketchybar.so" "$module/sketchybar.so"
+  touch "$module/$rev"
+fi
+LUA_CPATH="$module/?.so" "$lua" -e 'assert(require("sketchybar").exec)'
+if [[ ${1:-} == --module-only ]]; then exit 0; fi
+make -C "$dir"
+if [[ $# == 0 ]]; then
+  bash "$dir/service.sh"
+fi

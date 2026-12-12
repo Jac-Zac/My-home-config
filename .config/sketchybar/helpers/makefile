@@ -1,28 +1,16 @@
-all: menus audio events kbswitch cc clickaway calgrid
+helpers = audio events kbswitch cc clickaway calgrid
 
-menus:
-	@(cd menus && $(MAKE))
+all: menus/bin/menus $(helpers)
 
-audio: audio.swift
+menus/bin/menus: menus/menus.c
+	$(MAKE) -C menus
+	@echo rebuilt
+
+$(helpers) t3_activity: %: %.swift
 	swiftc -O $< -o $@
-
-events: events.swift
-	swiftc -O $< -o $@
-
-kbswitch: kbswitch.swift
-	swiftc -O $< -o $@
-
-cc: cc.swift
-	swiftc -O $< -o $@
-
-clickaway: clickaway.swift
-	swiftc -O $< -o $@
-
-calgrid: calgrid.swift
-	swiftc -O $< -o $@
+	@echo rebuilt
 
 clean:
-	rm -f audio events kbswitch cc clickaway calgrid
-	@(cd menus && $(MAKE) clean)
+	rm -f $(helpers) t3_activity menus/bin/menus
 
-.PHONY: all menus clean
+.PHONY: all clean

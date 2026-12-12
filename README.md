@@ -1,5 +1,5 @@
 <h1 align="center">
-   My-home-config ⌘
+   Tina’s Mac configuration
 </h1>
 
 <p align="center">
@@ -36,7 +36,7 @@
 - **Session Manager** • [`sesh`](https://github.com/joshmedeski/sesh) + [`tmux`](https://github.com/tmux/tmux)
 - **Editor** • [`Neovim`](https://github.com/neovim/neovim/) / [`Zed`](https://zed.dev)
 - **AI tools** • [`T3 Code`](https://t3.codes/)
-- **Theme** • [`Nord`](https://github.com/arcticicestudio/nord-iterm2)
+- **Theme** • [Catppuccin](https://catppuccin.com/) (Mocha on the bar, Macchiato in Ghostty and Neovim)
 - **Font** • [`Inconsolata Nerd`](https://github.com/ryanoasis/nerd-fonts)
 - **System information** • [`fastfetch`](https://github.com/fastfetch-cli/fastfetch)
 - **Launcher** • [`Raycast`](https://www.raycast.com/)
@@ -49,28 +49,10 @@ _I mainly created this to always have my config with me, but I would really be h
 
 ### Updating :calendar:
 
-**Have you already installed everything but your version lags behind?** :thinking:
-
-_You should always keep your configuration up to date, luckily there is a straightforward and noob-proof solution._
-
-<details>
-<summary><strong>Instruction to update</strong></summary>
-
-> If you wish to update your current configuration to the latest updates you can just follow the simple instructions that follows.
-
-- You have to go to the "My-home-config" directory
-
-  cd My-home-config
-
-- Pull the updates from Github latest version
-
-  git pull
-
-- This command run the install script in update mode
-
-  ./installer.sh -u
-
-</details>
+Run `./installer.sh -u` from the checkout. It pulls with `--ff-only`, updates
+Homebrew packages, restores tracked files and updates plugins. A failed pull
+stops the update. Use `./installer.sh -r` to restore the current checkout
+without upgrading Homebrew packages.
 
 ### Customizations 🔧
 
@@ -104,42 +86,14 @@ _You can also edit your prompt in the [`~/.config/zsh/.p10k.zsh`](.config/zsh/.p
 <details>
 	<summary><strong>Television + sesh</strong></summary>
 
-> I use [`Television`](https://github.com/alexpasmantier/television) as my fuzzy finder with the [`sesh`](https://github.com/joshmedeski/sesh) channel for session management.
+The tmux prefix is `Ctrl+A`.
 
-- Press `prefix + t` in tmux to open the existing fzf/sesh session picker
-- Press `prefix + s` to pick an SSH host with Television and create or switch to its tmux session
-- `Ctrl+T` keeps the shell shortcut for starting tmux; `Ctrl+R` opens Television history
+- `Cmd+T` or `prefix + t` opens the fzf/sesh picker.
+- `Cmd+S` or `prefix + s` opens the Television SSH launcher.
+- In zsh, `Ctrl+T` starts or switches tmux. `Ctrl+R` opens Television history.
+- `f` picks a zoxide directory, and `tl`, `tw` and `tk` manage tmux sessions and windows.
 
-### Recommended Configuration
-
-```bash
-# Install Television
-brew install television
-
-# Install sesh
-brew install sesh
-
-# Update channels for latest community integrations
-tv update-channels
-```
-
-</details>
-
-<details>
-	<summary><strong>Helium Browser</strong></summary>
-
-> [`Helium`](https://github.com/imputnet/helium) is a privacy-focused Chromium browser.
-
-- Privacy-focused with uBlock Origin built in
-- No bloat or unnecessary features
-- Available at [helium.computer](https://helium.computer/) or with `brew install --cask helium-browser`
-
-### Extensions I suggest
-
-- I suggest the [0xMH YouTube Shorts blocker](https://github.com/0xMH/ublock-youtube-shorts) filter list for uBlock to hide Shorts.
-- [`SponsorBlock`](https://sponsor.ajay.app/)
-- [`Vimium`](https://github.com/philc/vimium) with custom [nord theme](https://github.com/Foldex/vimium-dark-themes/tree/master)
-- [`Stylus`](https://github.com/openstyles/stylus) with [nord theme for youtube](https://github.com/MajesticWaffle/Youtube-Nord-Theme) and this for [whatsapp](https://github.com/vednoc/dark-whatsapp)
+The Brewfile supplies the tools. The two custom channels live in [the cable directory](.config/television/cable).
 
 </details>
 
@@ -162,7 +116,8 @@ tv update-channels
 
 ![showcase](.assets/nvim.png)
 
-My Neovim config lives in its own repo: [`astronvim_jaczac`](https://github.com/Jac-Zac/astronvim_jaczac), built on top of [AstroNvim](https://github.com/AstroNvim/AstroNvim). The installer clones it with `./installer.sh -n`.
+`./installer.sh -n` installs the [`tina` branch of the AstroNvim configuration](https://github.com/Jac-Zac/astronvim_jaczac/tree/tina)
+and restores its plugin versions. It skips an existing checkout on another branch or with local changes.
 
 </details>
 
@@ -205,37 +160,28 @@ The three-finger Rift swipe needs macOS's own three-finger swipe turned off. `./
 <details>
 	<summary><strong>SketchyBar</strong></summary>
 
-> My [`SketchyBar`](https://github.com/FelixKratz/SketchyBar) config is written in Lua ([`.config/sketchybar`](.config/sketchybar)) and shows the rift workspaces (click one to switch), the front app with the workspace layout (`bsp`, `scroll`, `master`…) in one pill, battery, volume, wifi, keyboard layout, a calendar and AI agent usage. One `rift-cli` query per workspace switch feeds the whole bar.
+> My [`SketchyBar`](https://github.com/FelixKratz/SketchyBar) config is written in Lua ([`.config/sketchybar`](.config/sketchybar)) and shows the rift workspaces (click one to switch), the front app with the workspace layout (`bsp`, `scroll`, `master`…) in one pill, battery, volume, wifi, keyboard layout, a calendar and AI agent usage. The bar shares one display query and one workspace query per display. See the [widget setup and click fix](.config/sketchybar/README.md).
 
 </details>
 
 ## Installation :memo:
 
-> You have to be in zsh shell for this installation, if you are running an old version of macOS you might need to switch away from bash
+On an Apple silicon Mac, clone this repository and run the installer.
 
-#### Step by step instructions
-
-1. This is to clone the repository without old commits, and enter inside it ⏳
-
-```bash
-git clone https://github.com/Jac-Zac/My-home-config.git --depth=1 && cd My-home-config
-```
-
-2. This command give execute permission to the script
-
-```bash
-chmod +x installer.sh
-```
-
-3. Run the script. If you want to get some more information you can start by running `./installer -h`
-
-```bash
+```sh
+git clone --branch tina-config --depth=1 https://github.com/Jac-Zac/My-home-config.git
+cd My-home-config
 ./installer.sh
 ```
 
-> You should close your terminal windows and open a new one, to reload the configurations
+Run `./installer.sh -h` for options. For an existing setup, `./installer.sh -r`
+previews config changes before copying files and syncing plugins. Replaced
+files get timestamped backups. Set `DOTFILES_YES=1` to approve the copy in
+an unattended restore. Open a new login shell afterwards.
 
-_Run `./installer.sh -r` on a machine that already has the packages to only restore the configuration (shell, tmux, rift, sketchybar...)_
+The full setup uses Homebrew to manage Rift, Borders and SketchyBar. It backs up
+the legacy Rift agent outside LaunchAgents. Use `brew bundle check --global --no-upgrade`
+to check dependencies. The Brewfile uses system jq where available. Machine-specific shortcuts belong in `~/.config/aliases/local.zsh`.
 
 Config sync keeps your existing Zed settings, including SSH connections. Git reads shared
 defaults from `~/.config/git/config`, which includes the untracked `~/.config/git/local`
@@ -244,22 +190,12 @@ The macOS login agent shares Tina's app paths with GUI apps. Codex uses
 `~/.codex`, T3 uses `~/.t3`, and Claude uses its default configuration and
 Keychain scope. Reopen already-running apps to pick up changes.
 
-**Installation Completed !**
 
 ## Maintenance :gear:
 
-#### Routines you should implement into your mac usage
-
-_You should try to keep your system up to date, also follow the [`instruction under the updating section`](#Updating-calendar)_
-
-###### And I also use:
-
-- [`mole`](https://github.com/tw93/Mole) to clean up any junk that has built up.
-- [`ncdu`](https://github.com/rofl0r/ncdu) / [`gdu`](https://github.com/dundee/gdu) to check for big files and directory that I can delete
-- [`upterm`](https://upterm.dev/) for instant terminal sharing and pair programming
-- [`sesh`](https://github.com/joshmedeski/sesh) to improve my tmux experience
-- [`Television`](https://github.com/alexpasmantier/television) a fast, fuzzy picker for everything (including history with `Ctrl-r`)
-- [`lazygit`](https://github.com/jesseduffield/lazygit) for git (<kbd>ctrl + g</kbd> opens it from the shell prompt)
+Run `brew bundle check --global --no-upgrade` to check the package list.
+Use `update` for routine Homebrew and plugin updates, or `./installer.sh -u`
+to pull this branch and restore the configuration as well.
 
 ## Keybinds
 

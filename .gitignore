@@ -14,6 +14,7 @@
 # Personal / may contain secrets
 .config/git/gitconfig
 .config/git/local
+.config/aliases/local.zsh
 .config/opencode/*
 !.config/opencode/opencode.jsonc
 .config/netrc/

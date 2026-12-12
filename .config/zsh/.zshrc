@@ -24,7 +24,6 @@ setopt EXTENDED_HISTORY
 setopt HIST_EXPIRE_DUPS_FIRST
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_SPACE
-setopt INC_APPEND_HISTORY
 
 # Load aliases and shortcuts if existent.
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/aliases/aliasrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/aliases/aliasrc"
@@ -44,12 +43,6 @@ _comp_options+=(globdots)		# Include hidden files.
 bindkey -v
 export KEYTIMEOUT=1
 
-# Enable searching through history
-bindkey '^R' history-incremental-pattern-search-backward
-
-# Edit line in vim buffer ctrl-v
-autoload edit-command-line; zle -N edit-command-line
-# bindkey '^v' edit-command-line
 # Enter vim buffer from normal mode
 autoload -U edit-command-line && zle -N edit-command-line && bindkey -M vicmd "^v" edit-command-line
 
@@ -58,10 +51,7 @@ bindkey -M menuselect 'h' vi-backward-char
 bindkey -M menuselect 'j' vi-down-line-or-history
 bindkey -M menuselect 'k' vi-up-line-or-history
 bindkey -M menuselect 'l' vi-forward-char
-bindkey -M menuselect 'left' vi-backward-char
-bindkey -M menuselect 'down' vi-down-line-or-history
-bindkey -M menuselect 'up' vi-up-line-or-history
-bindkey -M menuselect 'right' vi-forward-char
+
 # Fix backspace bug when switching modes
 bindkey "^?" backward-delete-char
 
@@ -114,7 +104,7 @@ bindkey -s "^l" "clear\n"
 unsetopt BEEP
 
 # Load fzf configurations
-[ -f ~/.config/fzf/fzf.zsh ] && source ~/.config/fzf/fzf.zsh
+if command -v fzf >/dev/null; then source <(fzf --zsh); fi
 
 # zsh auto-suggestion
 source $HOME/.config/shell/zsh-autosuggestions/zsh-autosuggestions.zsh
@@ -135,8 +125,6 @@ fi
 # Set bindings
 bindkey -s ^f "f\n"
 bindkey -s "^g" 'lazygit\n'
-bindkey -s ^t "t\n"
-
 # Recent files search
 function snack_recent_widget() {
   nvim +":lua require('snacks').picker.recent()"
@@ -150,5 +138,7 @@ eval "$(zoxide init zsh)"
 # Television history integration; retain Tina's Ctrl+T tmux shortcut.
 if command -v tv >/dev/null; then
     eval "$(tv init zsh | sed 's/history -n -1 0/fc -ln -1 0/')"
-    bindkey -s ^t "t\n"
+else
+    bindkey "^R" history-incremental-pattern-search-backward
 fi
+bindkey -s ^t "t\n"

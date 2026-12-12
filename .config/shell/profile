@@ -5,8 +5,8 @@ if [[ "$TERM_PROGRAM" == "ghostty" ]]; then
 fi
 
 # clean up
-export ZDOTDIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 export XDG_CONFIG_HOME="$HOME/.config"
+export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"
 export LESSHISTFILE="-"
@@ -16,7 +16,7 @@ export GNUPGHOME="${XDG_DATA_HOME:-$HOME/.local/share}/gnupg"
 export IPYTHONDIR="${XDG_CONFIG_HOME:-$HOME/.config}/python_libraries/jupyter"
 export JUPYTER_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/python_libraries/jupyter"
 export GIT_CONFIG_GLOBAL="${XDG_CONFIG_HOME:-$HOME/.config}/git/config"
-export HOMEBREW_BREWFILE="${XDG_CONFIG_HOME:-$HOME/.config}/brewfile/Brewfile"
+export HOMEBREW_BUNDLE_FILE_GLOBAL="${XDG_CONFIG_HOME:-$HOME/.config}/brewfile/Brewfile"
 export ASCIICAT_DIR="$XDG_CONFIG_HOME/asciicat"
 
 # Adding scripts to path
@@ -47,7 +47,7 @@ export MANPAGER="nvim +Man!"
 
 export SNACKS_GHOSTTY=1
 
-export MPLCONFIGDIR="${XDG_CONFIG_HOME:-$HOME/.config}/python_libraries/matplotlib"
+export MPLCONFIGDIR="$XDG_CACHE_HOME/matplotlib"
 
 export DOCKER_CONFIG="$XDG_CONFIG_HOME/docker"
 

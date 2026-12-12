@@ -82,5 +82,4 @@ end)
 next_ev:subscribe({ "system_woke", "calendar_changed" }, function() cal.refresh() end)
 next_ev:subscribe("mouse.clicked", function() cal.toggle() end)
 
-sbar.exec("pkill -f '^/[^ ]*/helpers/events watch'; nohup " .. cal.EVENTS .. " watch 'sketchybar --trigger calendar_changed' >/dev/null 2>&1 &")
 paint() -- in case the calendar's first read already landed

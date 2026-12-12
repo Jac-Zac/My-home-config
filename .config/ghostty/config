@@ -8,14 +8,10 @@ theme = Catppuccin Macchiato
 # Hide while typing
 mouse-hide-while-typing = true
 
-# Save the state at which I closed it
-# window-save-state = always
-
 # Inherit working directory
-# window-inherit-working-directory = true
 window-inherit-working-directory = false
 
-# Sett padding config
+# Window padding
 window-padding-balance = true
 window-padding-x = 20, 20
 window-padding-y = 15, 10
@@ -24,43 +20,26 @@ window-padding-y = 15, 10
 macos-titlebar-style = hidden
 macos-window-shadow = false
 
-# Custom icon settings
-# macos-icon-frame = plastic
-# macos-icon-ghost-color = 
-
-# Colorspace
+# Set colorspace
 window-colorspace = "display-p3"
 
-# Nice security input things 
-macos-auto-secure-input=true
-macos-secure-input-indication=true
-
-# Quick terminal globally available
-# keybind =global:cmd+shift+space=toggle_quick_terminal
-# quick-terminal-animation-duration=0.1
-#
-# Set copy on select to work correctly with clipboard
+macos-auto-secure-input = true
+macos-secure-input-indication = true
 copy-on-select = clipboard
+macos-option-as-alt = true
 
-
-# Map to Control A + t
+# Tina's tmux shortcuts for sesh and SSH
 keybind = cmd+t=text:\x01t
+keybind = cmd+s=text:\x01s
+# Map to Control A + x
+keybind = cmd+x=text:\x01x
 # Map to Control A
 keybind = cmd+a=text:\x01
 # Map to Control P
 keybind = cmd+p=text:\x10
-# Map to Control F
-# keybind = cmd+f=text:\x06
-#
+
 # Map Command Enter for nvim
 keybind = cmd+enter=text:\x1b[27;5;13~
 
-notify-on-command-finish-action = no-bell,notify
-
-notify-on-command-finish-after = 30s
-
-macos-option-as-alt = true
-
-keybind = cmd+s=text:\x01s
-
-keybind = cmd+x=text:\x01x
+# Preserve Ctrl+Backspace as a distinct key in terminal apps
+keybind = ctrl+backspace=csi:27;5;127~

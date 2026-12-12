@@ -23,7 +23,7 @@ auto_focus_blacklist = ["com.raycast.macos"]
 # Sketchybar debounces bursts and shares one snapshot between its items.
 # No windows_changed: the bar shows workspaces + layout, never windows. The
 # `sh -c` wrapper swallows the event JSON rift appends as a last argument.
-# Restart the service after changing this: `rift service restart`.
+# Restart the service after changing this: `brew services restart rift`.
 run_on_start = [
   "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed'",
   "rift-cli subscribe cli --event layout_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed'",
@@ -83,6 +83,11 @@ right = 13
 enabled = true
 show_empty_workspaces = true
 window_previews = true
+# settings.animate doesn't cover Overview; it has its own camera timing.
+# 0 is clamped to 1ms in rift 0.7.2, so entry/navigation is effectively instant.
+# (Dismissing Overview still has a hardcoded ~280ms zoom in 0.7.2.)
+fade_duration_ms = 0
+fade_enabled = false # only fades labels/decorations; camera timing is above
 
 [settings.ui.menu_bar]
 enabled = false # sketchybar already shows workspaces + layout
