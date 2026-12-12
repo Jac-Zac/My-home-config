@@ -9,13 +9,18 @@ case "$host" in
         ;;
 esac
 
-# tmux session names cannot contain dots.
-session="ssh-$(printf '%s' "$host" | tr '.' '_')"
 command="exec ssh -- '$host'"
+session="ssh-$host"
+# Reuse sessions made by older configs only if they target this same host.
+legacy=$(printf '%s' "$session" | tr '.' '_')
+if [ "$legacy" != "$session" ] && ! tmux has-session -t "=$session" 2>/dev/null &&
+    [ "$(tmux show-options -qv -t "=$legacy" default-command 2>/dev/null || true)" = "$command" ]; then
+    session=$legacy
+fi
 
 if tmux has-session -t "=$session" 2>/dev/null; then
     target=$(tmux display-message -p -t "=$session:" '#{session_id}')
-    # Avoid reusing an unrelated session with the same normalized name.
+    # Avoid reusing an unrelated session with the same name.
     if [ "$(tmux show-options -qv -t "$target" default-command)" != "$command" ]; then
         printf 'Session %s already exists with a different command.\n' "$session" >&2
         exit 1

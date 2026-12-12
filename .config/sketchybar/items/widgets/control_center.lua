@@ -69,8 +69,8 @@ local function set_slider(key, v, label)
 end
 
 local function refresh()
-	P.exec(CC .. " status; osascript -e 'output volume of (get volume settings)'", function(out)
-		out = out or ""
+	P.exec("perl -e 'alarm 12; exec @ARGV' " .. CC .. " status && osascript -e 'output volume of (get volume settings)'", function(out, code)
+		if code ~= 0 or not out then return end
 		for k, v in out:gmatch("(%w+)=(%S+)") do state[k] = v end
 		local focus = out:match("focus=([^\n]*)") or ""
 		for k, t in pairs(toggles) do
@@ -116,5 +116,3 @@ pop:on_click(focus_row, MENUS .. " -s 'Control Center,FocusModes'", true)
 pop:on_click(shot_row, "open -a Screenshot", true)
 pop:on_click(airdrop_row, "open /System/Library/CoreServices/Finder.app/Contents/Applications/AirDrop.app", true)
 pop:on_click(more_row, MENUS .. " -s 'Control Center,BentoBox-0'", true)
-
-P.later(refresh) -- popup prefill after the first paint

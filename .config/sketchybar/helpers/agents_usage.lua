@@ -1,4 +1,4 @@
-#!/opt/homebrew/opt/lua@5.4/bin/lua
+#!/opt/homebrew/opt/lua/bin/lua
 --[[ agents_usage.lua: last-known usage snapshot for the agents widget.
 
 Reads caches only (no network, no transcript/local-history scanning):

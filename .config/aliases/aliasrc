@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/zsh
 
 # Aliases
 gopen() {
@@ -21,7 +21,6 @@ _ask() {
   open "https://www.perplexity.ai/search?q=$(jq -nr --arg q "$*" '$q | @uri')"
 }
 
-
 _q() {
   if [ -z "$*" ]; then
     open "https://www.perplexity.ai/"
@@ -35,10 +34,9 @@ alias ask='noglob _ask'
 alias q='noglob _q'
 
 alias todo="vim ~/Github/University/TODO.md"
-alias ptodo="vim ~/Github/Parallx/TODO.md"
 alias safari="open /Applications/Safari.app"
-alias showD="defaults write com.apple.finder CreateDesktop -bool true;killall Finder" # show the Dock
-alias hideD="defaults write com.apple.finder CreateDesktop -bool false;killall Finder" # hide the Dock
+alias showD="defaults write com.apple.finder CreateDesktop -bool true;killall Finder"
+alias hideD="defaults write com.apple.finder CreateDesktop -bool false;killall Finder"
 alias noDSS="defaults write com.apple.desktopservices DSDontWriteNetworkStores true"
 alias locate_update="sudo /usr/libexec/locate.updatedb" # Update locate database
 unalias pip3-update 2>/dev/null
@@ -49,7 +47,7 @@ pip3-update() (
   [ -n "$packages" ] || return 0
   printf '%s\n' "$packages" | xargs pip3 install --upgrade
 )
-alias weather="curl http://wttr.in/trieste"
+alias weather="curl https://wttr.in/trieste"
 alias DSSdelete="find . -name '.DS_Store' -type f -delete"
 
 cat_all() {
@@ -88,7 +86,6 @@ alias v="nvim"
 alias vi="nvim"
 alias df="duf"
 alias ps="procs"
-# alias ping="gping"
 alias cp="cp -iv"
 alias mv="mv -iv"
 alias rm="rm -v"
@@ -96,19 +93,14 @@ alias grep="grep --color"
 alias ls="lsd"
 alias cat='bat'
 
-# alias find="fd"
 alias l="lsd -la"
 alias co="codex --yolo"
 alias top='btop'
-alias mpv='mpv --geometry=50%'
 alias history='history 1'
-alias mtype='tt --notheme -showwpm'
 alias intel='arch -arch x86_64'
 alias jl='jupyter lab'
 alias oo='cd ~/Documents/second_brain'
 alias ltree='lsd --tree'
-alias openvpn="/opt/homebrew/opt/openvpn/sbin/openvpn"
-alias tmate='tmate -f ~/.config/tmate/tmate.conf'
 
 # Use neovim for vim if present.
 [ -x "$(command -v nvim)" ] && alias vim="nvim" vimdiff="nvim -d"
@@ -119,7 +111,6 @@ alias g='git'
 alias gs='git status'
 alias gaa='git add --all'
 alias gb='git branch'
-alias gst='git status'
 alias gcam='git commit -a -m'
 alias gco='git checkout'
 alias gd='git diff'
@@ -130,10 +121,6 @@ alias lg='lazygit'
 # web searches
 alias youtube="open https://www.youtube.com/"
 alias github="open https://github.com/"
-
-# Set custom commands
-# Set up fast movement with fuzzy finding
-show_file_or_dir_preview="if [ -d {} ]; then lsd --tree {} --color=always --icon=always | head -200; else bat -n --color=always --line-range :500 {}; fi"
 
 # Change directory in the current shell after the picker returns.
 unalias f 2>/dev/null
@@ -147,30 +134,34 @@ f() {
 # 1. Start or switch to a tmux session named after the current directory
 function tmux_start() {
   local session_name="${PWD##*/}"
-  session_name="${session_name//./_}"
+  session_name="${session_name//:/_}"
+  local legacy="${session_name//./_}"
+  if [[ "$legacy" != "$session_name" ]] && ! tmux has-session -t "=$session_name" 2>/dev/null &&
+     [[ "$(tmux display-message -p -t "=$legacy:" '#{session_path}' 2>/dev/null)" == "$PWD" ]]; then
+    session_name=$legacy
+  fi
 
   if [ -n "$TMUX" ]; then
-    if ! tmux has-session -t "$session_name" 2>/dev/null; then
+    if ! tmux has-session -t "=$session_name" 2>/dev/null; then
       TMUX='' tmux new-session -Ad -s "$session_name" -c "$PWD"
     fi
-    tmux switch-client -t "$session_name"
+    tmux switch-client -t "=$session_name"
   else
     tmux new-session -As "$session_name" -c "$PWD"
   fi
 }
 
-# 2. Stop (kill) the current tmux session or the server if not inside tmux
-function tmux_stop() {
-  if [ -n "$TMUX" ]; then
-    tmux kill-session -t "$(tmux display-message -p '#S')"
-  else
-    echo "Not in a tmux session. Killing tmux server."
-    tmux kill-server
+# Only close the current session. Leave other work running.
+tmux_stop() {
+  if [[ -z $TMUX ]]; then
+    echo "Outside tmux. No session closed." >&2
+    return 1
   fi
+  tmux kill-session
 }
 
-alias t='tmux_start'        # start/switch
-alias tq='tmux_stop'        # quit session or server
+alias t='tmux_start'
+alias tq='tmux_stop'
 
 # ngrok http, but print the public URL (e.g. ngshare 3000)
 ngshare() (
@@ -179,3 +170,8 @@ ngshare() (
     jq --unbuffered -r 'if .msg == "started tunnel" then "Public URL: \(.url)"
       elif .lvl == "eror" or .lvl == "crit" then "ngrok: \(.err // .msg)" else empty end'
 )
+
+# Machine-specific shortcuts can contain private device identifiers.
+if [[ -r "$HOME/.config/aliases/local.zsh" ]]; then
+  source "$HOME/.config/aliases/local.zsh"
+fi

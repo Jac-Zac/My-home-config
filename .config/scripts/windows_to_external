@@ -5,19 +5,20 @@
 set -euo pipefail
 
 displays=$(rift-cli query displays)
-read -r laptop_space external_uuid < <(python3 -c '
+targets=$(python3 -c '
 import json, sys
-d = json.loads(sys.argv[1])
-laptop = next((x for x in d if "Built-in" in x["name"]), None)
-external = next((x for x in d if "Built-in" not in x["name"]), None)
-if laptop and external:
-    print(laptop["space"], external["uuid"])
-' "$displays")
-
-if [[ -z "${external_uuid:-}" ]]; then
-  echo "No external display connected." >&2
-  exit 1
-fi
+displays = json.loads(sys.argv[1])
+laptop = next((x for x in displays if "Built-in" in x["name"]), None)
+external = [x for x in displays if "Built-in" not in x["name"]]
+if not laptop or not external:
+    sys.exit("Connect the built-in display and an external display first.")
+if sys.argv[2]:
+    external = [x for x in external if x["uuid"] == sys.argv[2]]
+if len(external) != 1:
+    sys.exit("Specify one external display UUID from rift-cli query displays.")
+print(laptop["space"], external[0]["uuid"])
+' "$displays" "${1:-}")
+read -r laptop_space external_uuid <<< "$targets"
 
 # One line per window: workspace index, window idx, app name.
 windows=$(rift-cli query workspaces --space-id "$laptop_space" | python3 -c '

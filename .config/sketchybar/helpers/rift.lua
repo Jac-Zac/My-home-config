@@ -11,8 +11,8 @@ local listeners = {}
 local busy, pending, scheduled, retries = false, false, false, 0
 -- Timeout each executable directly: killing a shell alone leaves its children.
 local T = "perl -e 'alarm 2; exec @ARGV' "
-local QUERY = "d=$(" .. T .. "rift-cli query displays) && b=$(sketchybar --query displays) && "
-	.. [[jq -n --argjson d "$d" --argjson b "$b" '{d: $d, b: $b}']]
+local QUERY = "d=$(" .. T .. "rift-cli query displays) && b=$(" .. T .. "sketchybar --query displays) && "
+	.. [[printf '%s\n' "$d" "$b" | jq -ecs 'select(length == 2 and all(.[]; type == "array")) | {d: .[0], b: .[1]}']]
 
 local function quote(s)
 	return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
@@ -85,7 +85,7 @@ local function query()
 		end
 		table.sort(displays, function(a, b) return a.arrangement < b.arrangement end)
 		local remaining, ok = #displays, true
-		if remaining == 0 then return finish(displays, true) end
+		if remaining == 0 then return finish(displays, false) end
 		for _, d in ipairs(displays) do
 			sbar.exec(T .. "rift-cli query workspaces --display " .. quote(d.uuid), function(workspaces, status)
 				if status == 0 and type(workspaces) == "table" then

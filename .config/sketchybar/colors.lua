@@ -19,6 +19,7 @@ return {
 		surface1 = 0xff45475a, -- popup border · empty gauge · slider track
 		overlay0 = 0xff6c7086, -- inactive glyphs
 		subtext0 = 0xffa6adc8, -- dim labels
+		blue = 0xff89b4fa,
 		green = 0xffa6e3a1,
 		yellow = 0xfff9e2af,
 		peach = 0xfffab387,

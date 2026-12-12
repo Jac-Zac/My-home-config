@@ -26,12 +26,130 @@ class InstallerTests(unittest.TestCase):
         self.library.write_text((ROOT / 'installer.sh').read_text().split('case "${1:-}" in')[0])
         self.env = dict(os.environ, HOME=str(self.home), TERM='dumb', SHELL='/bin/zsh',
                         GIT_CONFIG_GLOBAL=str(self.home / '.config/git/gitconfig'),
-                        GIT_CONFIG_NOSYSTEM='1')
+                        GIT_CONFIG_NOSYSTEM='1', DOTFILES_YES='1')
 
-    def run_installer(self, command):
+    def run_installer(self, command, *, check=True):
         script = '. "$1"; REPO="$2"; OS=Darwin; _shellPlugins_() { :; }; _appEnvironment_() { :; }; ' + command
-        subprocess.run(['/bin/bash', '-e', '-c', script, 'test', str(self.library), str(self.repo)],
-                       env=self.env, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return subprocess.run(['/bin/bash', '-c', script, 'test', str(self.library), str(self.repo)],
+                              env=self.env, check=check, capture_output=True, text=True, input='', timeout=15)
+
+    def test_manifest_preview_copy_and_cancel_fail_before_link_or_plugins(self):
+        profile = self.home / '.zprofile'
+        profile.write_text('my profile')
+        for fault, code in [
+            ('git() { return 37; }', 37),
+            ('rsync() { return 12; }', 12),
+            ('rsync() { [[ " $* " == *" -n "* ]] || return 23; command rsync "$@"; }', 23),
+            ('DOTFILES_YES=0; _seekConfirmation_() { return 1; }', 1),
+            ('unset DOTFILES_YES', 1),  # EOF
+        ]:
+            with self.subTest(fault=fault):
+                result = self.run_installer(fault + '; _appEnvironment_() { exit 88; }; _shellConfig_', check=False)
+                self.assertEqual(result.returncode, code, result)
+                self.assertNotIn('Config synced', result.stdout)
+                self.assertNotIn('already up to date', result.stdout)
+                self.assertFalse(profile.is_symlink())
+                self.assertEqual(profile.read_text(), 'my profile')
+                self.assertFalse(list(self.home.rglob('*.before-*')))
+
+    def test_backup_and_preserve_private_permissions(self):
+        target = self.home / '.config/shell/profile'
+        target.parent.mkdir(parents=True)
+        target.write_text('private profile')
+        target.chmod(0o600)
+        link = self.home / '.zprofile'
+        link.symlink_to('missing')
+        self.run_installer('_syncConfig_; _syncConfig_')
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(link.resolve(), target.resolve())
+        self.assertEqual([p.read_text() for p in target.parent.glob('profile.before-*')], ['private profile'])
+        self.assertEqual([os.readlink(p) for p in self.home.glob('.zprofile.before-*')], ['missing'])
+
+    def test_missing_picker_is_detected_before_copy(self):
+        tmux = self.repo / '.config/tmux'
+        tmux.mkdir()
+        shutil.copy2(ROOT / '.config/tmux/tmux.conf', tmux)
+        subprocess.run(['git', '-C', str(self.repo), 'add', '.config'], check=True)
+        result = self.run_installer('_syncConfig_', check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.home / '.config').exists())
+
+    def test_restore_handles_mode_only_changes_and_ignores_mtime(self):
+        script = self.repo / '.config/shell/profile'
+        script.chmod(0o755)
+        self.run_installer('_syncConfig_')
+        target = self.home / '.config/shell/profile'
+        target.chmod(0o600)
+        self.run_installer('_syncConfig_')
+        self.assertEqual(target.stat().st_mode & 0o777, 0o700)
+        os.utime(target, (1, 1))
+        result = self.run_installer('unset DOTFILES_YES; _syncConfig_')
+        self.assertIn('already up to date', result.stdout)
+
+    def test_hpc_preserves_existing_files_and_links(self):
+        library = (ROOT / 'HPC_config/setup.sh').read_text().split('install_plugin()')[0]
+        self.library.write_text(library)
+        self.env['HPC_ROOT'] = str(self.home)
+        target = self.home / '.vimrc'
+        target.write_text('original')
+        link = self.home / '.zshenv'
+        link.symlink_to('previous')
+        result = self.run_installer('install_file "$HOME/missing" "$HOME/.vimrc"', check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(target.read_text(), 'original')
+        self.assertFalse(list(self.home.glob('*.install.*')))
+        (self.home / 'source').write_text('new')
+        for _ in range(2):
+            self.run_installer('install_file "$HOME/source" "$HOME/.vimrc"; '
+                               'install_link "$HOME/source" "$HOME/.zshenv"')
+        self.assertEqual(target.read_text(), 'new')
+        self.assertEqual(link.read_text(), 'new')
+        self.assertEqual([p.read_text() for p in self.home.glob('.vimrc.before-*')], ['original'])
+        self.assertEqual([os.readlink(p) for p in self.home.glob('.zshenv.before-*')], ['previous'])
+
+    def test_packages_precede_shell_and_failure_stops_install(self):
+        result = self.run_installer('''
+            _commandLineTools_() { :; }
+            _brewInstallation_() { :; }
+            _seekConfirmation_() { return 0; }
+            _packagesInstallation_() { echo packages; }
+            _shellConfig_() { echo shell; return 34; }
+            _startServices_() { exit 88; }
+            _mainScript_
+        ''', check=False)
+        self.assertEqual(result.returncode, 34, result)
+        self.assertIn('packages\nshell\n', result.stdout)
+        self.assertNotIn('completed', result.stdout)
+
+    def test_update_stops_at_failed_pull_or_package_install(self):
+        for failure in ('pull', 'update', 'bundle', 'upgrade'):
+            with self.subTest(failure=failure):
+                self.env['FAIL_STEP'] = failure
+                result = self.run_installer('''
+                    git() { echo pull; [[ "$FAIL_STEP" != pull ]]; }
+                    brew() { echo "$1"; [[ "$FAIL_STEP" != "$1" ]]; }
+                    _shellConfig_() { exit 88; }
+                    _update_
+                ''', check=False)
+                self.assertEqual(result.returncode, 1, result)
+                self.assertEqual(result.stdout.splitlines()[-1], failure)
+
+    def test_services_retire_legacy_agent_and_keep_one_rift_owner(self):
+        old = self.home / 'Library/LaunchAgents/git.acsandmann.rift.plist'
+        old.parent.mkdir(parents=True)
+        old.write_text('legacy plist')
+        result = self.run_installer('''
+            launchctl() { echo "$*"; }
+            brew() { echo "$*"; }
+            bash() { echo "$*"; }
+            rift() { exit 88; }
+            _startServices_
+        ''')
+        self.assertIn('bootout gui/', result.stdout)
+        self.assertIn('services start rift', result.stdout)
+        self.assertNotIn('services restart rift', result.stdout)
+        self.assertFalse(old.exists())
+        self.assertEqual([p.read_text() for p in self.home.rglob('git.acsandmann.rift.*.plist')], ['legacy plist'])
 
     def test_preserves_identity_and_existing_zed_settings(self):
         old = self.home / '.config/git/gitconfig'
@@ -60,7 +178,7 @@ class InstallerTests(unittest.TestCase):
         setup = self.repo / 'HPC_config/setup.sh'
         setup.parent.mkdir()
         setup.write_text('#!/bin/bash\nmkdir -p "$HOME/.config"\nprintf hpc > "$HOME/.config/installed"\n')
-        self.run_installer('OS=Linux; _nvim_() { return 99; }; _mainScript_; _update_')
+        self.run_installer('OS=Linux; git() { :; }; _nvim_() { return 99; }; _mainScript_; _update_')
         self.assertEqual((self.home / '.config/installed').read_text(), 'hpc')
         self.assertFalse((self.home / '.config/shell/profile').exists())
 

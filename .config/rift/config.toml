@@ -25,7 +25,7 @@ auto_focus_blacklist = ["com.raycast.macos"]
 # Sketchybar debounces bursts and shares one snapshot between its items.
 # No windows_changed: the bar shows workspaces + layout, never windows. The
 # `sh -c` wrapper swallows the event JSON rift appends as a last argument.
-# Restart the service after changing this: `rift service restart`.
+# Restart the service after changing this: `brew services restart rift`.
 run_on_start = [
   "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed'",
   "rift-cli subscribe cli --event layout_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed'",
@@ -85,6 +85,11 @@ right = 13
 enabled = true
 show_empty_workspaces = true
 window_previews = true
+# settings.animate doesn't cover Overview; it has its own camera timing.
+# 0 is clamped to 1ms in rift 0.7.2, so entry/navigation is effectively instant.
+# (Dismissing Overview still has a hardcoded ~280ms zoom in 0.7.2.)
+fade_duration_ms = 0
+fade_enabled = false # only fades labels/decorations; camera timing is above
 
 [settings.ui.menu_bar]
 enabled = false # sketchybar already shows workspaces + layout
@@ -126,6 +131,7 @@ drop_zone_fraction = 0.25
 preview = true
 
 [virtual_workspaces]
+mode = "per_display"
 enabled = true
 default_workspace_count = 9 # cmd-1 .. cmd-9
 auto_assign_windows = true
@@ -140,9 +146,9 @@ workspace_rules = []
 # Workspace indices are 0-based (workspace 1 = "02" in the bar).
 app_rules = [
   # Placement
-  { app_id = "com.t3tools.t3code", workspace = 1, focus = true }, # 02 T3 Code
-  { app_id = "com.mitchellh.ghostty", workspace = 2 },           # 03 terminal
-  { app_id = "com.tinyspeck.slackmacgap", workspace = 4 },       # 05 Slack
+  { app_id = "com.mitchellh.ghostty", workspace = 1 },           # 02 terminal
+  { app_id = "com.t3tools.t3code", workspace = 2, focus = true }, # 03 T3 Code
+  { app_id = "com.tinyspeck.slackmacgap", workspace = 4, focus = true }, # 05 Slack
   # WhatsApp: no rule, opens on the current workspace (cmd-m)
 
   # Floating

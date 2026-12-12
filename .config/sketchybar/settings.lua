@@ -1,5 +1,6 @@
 local settings = {
 	bar_height = 33,
+	t3_activity = false, -- optional local thread activity widget
 	bar_corner_radius = 0,
 	bar_padding = 0,
 	bar_margin = 0,

@@ -87,7 +87,7 @@ local function build_grid()
 	local weeks = (first - 1 + days + 6) // 7
 	local past = (offset < 0) and 32 or today -- days before this one are dimmed
 	-- the file name is the content's hash: unchanged months reuse their PNG
-	local cmd = string.format([[mkdir -p %s; D=$(%s days %d-%02d-01 '%s'); EV=$(printf '%%s\n' "$D" | sed -n 's/^ev //p');
+	local cmd = string.format([[mkdir -p %s; D=$(%s days %d-%02d-01 '%s' 2>/dev/null); EV=$(printf '%%s\n' "$D" | sed -n 's/^ev //p');
 		HOL=$(printf '%%s\n' "$D" | sed -n 's/^hol //p'); F=%s/calgrid-$(printf '%%s' "%d %d %d %d $EV/$HOL" | md5 -q).png;
 		[ -s "$F" ] || { find %s -name 'calgrid-*.png' -mtime +1 -delete; %s "$F" %d %d %d %d "$EV" "$HOL"; }; echo "$F"]],
 		CACHE, EVENTS, y, m, (CAL_NAMES:gsub("'", "'\\''")), CACHE, y, m, today, past, CACHE, CALGRID, y, m, today, past)
@@ -115,8 +115,9 @@ local function show_events(list, more)
 	event_rows[MAXEV + 1]:set({ drawing = more ~= nil, label = { string = more or "", color = H.dim } })
 end
 
-local function build_today()
-	local cmd = string.format("%s today '%s' 2>/dev/null; echo \"#rc=$?\"", EVENTS, (CAL_NAMES:gsub("'", "'\\''")))
+local watching = false
+local function build_today(request_access)
+	local cmd = string.format("%s today '%s'%s 2>/dev/null; echo \"#rc=$?\"", EVENTS, (CAL_NAMES:gsub("'", "'\\''")), request_access and " --request-access" or "")
 	P.exec(cmd, function(out)
 		out = out or ""
 		if out:find("#rc=2", 1, true) then -- macOS Calendar access denied for sketchybar
@@ -126,6 +127,12 @@ local function build_today()
 				color = H.red,
 				click = "open 'x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars'",
 			} })
+		end
+		if not out:find("#rc=0", 1, true) then return end
+		if not watching then
+			watching = true
+			require("helpers.watchers").start("events watch", "calendar_changed")
+			if request_access then build_grid() end
 		end
 		local list, total = {}, 0
 		local upcoming = {} -- today's timed events still ahead: { title, st, en } (epochs)
@@ -161,10 +168,10 @@ on_minute()
 M.toggle = pop:bind({ time, date }, function()
 	offset = 0 -- fresh open starts at this month
 	build_grid()
-	build_today() -- cached events at once; re-read on open only, no polling
+	build_today(true) -- only ask for permission on a deliberate click
 	-- macOS syncs Google on an interval, so events just made in Notion Calendar
 	-- lag: nudge a sync and redraw if anything changed while the popup is open
-	sbar.exec(EVENTS .. " refresh", function(out)
+	sbar.exec(EVENTS .. " refresh 2>/dev/null", function(out)
 		if (out or ""):find("changed", 1, true) and pop:is_open() then build_today() end
 	end)
 end)

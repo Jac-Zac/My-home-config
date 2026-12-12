@@ -14,3 +14,7 @@ blacklist = ["scratch", "opencode*"]
 [default_session]
 # startup_command = "nvim -c 'silent! lua Snacks.picker.files()'"
 preview_command = "lsd --tree --depth=2 --git --icon=always --color=always {}"
+
+[tui]
+preview_min_width = 72
+group_separator = true

@@ -11,10 +11,9 @@ mouse-hide-while-typing = true
 # Inherit working directory
 window-inherit-working-directory = true
 
-# Sett padding config
+# Window padding
 window-padding-balance = true
 window-padding-x = 20, 20
-# window-padding-y = 20, 20
 window-padding-y = 15, 10
 
 # Disable every decoration
@@ -24,40 +23,14 @@ macos-window-shadow = false
 # Set colorspace
 window-colorspace = "display-p3"
 
-# Custom icon settings
-# macos-icon-frame = plastic
-# macos-icon-ghost-color = 
-
-# Nice security input things 
-macos-auto-secure-input=true
-macos-secure-input-indication=true
-
-# Quick terminal globally available
-# keybind =global:cmd+shift+space=toggle_quick_terminal
-# quick-terminal-animation-duration=0.1
-
-# notify-on-command-finish = unfocused
-notify-on-command-finish-action = no-bell,notify
-# notify-on-command-finish-action = bell, notify
-# notify-on-command-finish-after = 5s
-notify-on-command-finish-after = 30s
-
-
-# Set copy on select to work correctly with my clipboard
+macos-auto-secure-input = true
+macos-secure-input-indication = true
 copy-on-select = clipboard
-# keybind =global:cmd+shift+space=toggle_quick_terminal
-# Enable command t to tmux start the search
-
-
-# Set alt
 macos-option-as-alt = true
 
-# Map to Control A + t
-# keybind = cmd+t=text:\x01t
-
-# Map to Control A + s
+# Open the sesh picker via tmux
 keybind = cmd+s=text:\x01s
-# Map to Control A + s
+# Map to Control A + x
 keybind = cmd+x=text:\x01x
 # Map to Control A
 keybind = cmd+a=text:\x01
@@ -68,3 +41,6 @@ keybind = cmd+p=text:\x10
 
 # Map Command Enter for nvim
 keybind = cmd+enter=text:\x1b[27;5;13~
+
+# Preserve Ctrl+Backspace as a distinct key in terminal apps
+keybind = ctrl+backspace=csi:27;5;127~

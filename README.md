@@ -49,28 +49,10 @@ _I mainly created this to always have my config with me, but I would really be h
 
 ### Updating :calendar:
 
-**Have you already installed everything but your version lags behind?** :thinking:
-
-_You should always keep your configuration up to date, luckily there is a straightforward and noob-proof solution._
-
-<details>
-<summary><strong>Instruction to update</strong></summary>
-
-> If you wish to update your current configuration to the latest updates you can just follow the simple instructions that follows.
-
-- You have to go to the "My-home-config" directory
-
-  cd My-home-config
-
-- Pull the updates from Github latest version
-
-  git pull
-
-- This command run the install script in update mode
-
-  ./installer.sh -u
-
-</details>
+Run `./installer.sh -u` from the checkout. It pulls with `--ff-only`, updates
+Homebrew packages, restores tracked files and updates plugins. A failed pull
+stops the update. Use `./installer.sh -r` to restore the current checkout
+without upgrading Homebrew packages.
 
 ### Customizations 🔧
 
@@ -104,25 +86,14 @@ _You can also edit your prompt in the [`~/.config/zsh/.p10k.zsh`](.config/zsh/.p
 <details>
 	<summary><strong>Television + sesh</strong></summary>
 
-> I use [`Television`](https://github.com/alexpasmantier/television) as my fuzzy finder with the [`sesh`](https://github.com/joshmedeski/sesh) channel for session management.
+The tmux prefix is `Ctrl+A`.
 
-- Press `prefix + s` in tmux to open the sesh session picker
-- Press `prefix + t` to jump between windows of the current session (custom `tmux-session-windows` channel)
-- Press `prefix + S` to pick an SSH host and create or switch to its tmux session
-- Television also provides shell integration with `Ctrl+T` for file picking and `Ctrl+R` for history
+- `Cmd+S` in Ghostty or `prefix + s` opens the native `sesh` picker with previews.
+- `prefix + S` opens Television’s SSH launcher. It creates or resumes a host session.
+- `prefix + t` shows the tmux clock.
+- Television handles `Ctrl+T` for autocomplete, `Ctrl+R` for history and `f` for zoxide directories.
 
-### Recommended Configuration
-
-```bash
-# Install Television
-brew install television
-
-# Install sesh
-brew install sesh
-
-# Update channels for latest community integrations
-tv update-channels
-```
+The Brewfile supplies the tools. The two custom channels live in [the cable directory](.config/television/cable).
 
 </details>
 
@@ -195,7 +166,7 @@ My Neovim config lives in its own repo: [`astronvim_jaczac`](https://github.com/
 - **Second display — the "strip".** When the laptop is connected to a monitor, the display without the menu bar (the laptop) always uses a niri-style scrolling layout: windows sit side by side as columns (one window fills the screen, two are half and half), and the strip scrolls sideways. <kbd>cmd + j/k</kbd> step through the columns and then on to the next workspace.
 - **Trackpad** — a three-finger swipe moves between rift workspaces; in the strip it scrolls through the columns first, then carries on to the next workspace. Four fingers still move between macOS desktops.
 - **Other layouts**, per workspace: master-stack (master half + the rest stacked evenly), floating, and back to bsp — see the keybinds below. The bar shows the current one next to the app name.
-- **App rules** — Ghostty opens on `02`, ChatGPT on `03`, Claude on `04`, Slack on `05`. Settings-like apps (System Settings, Finder, Mail, Calculator, Activity Monitor…) always float.
+- **App rules** — Ghostty opens on `02`, T3 Code on `03` and Slack on `05`. Settings-like apps (System Settings, Finder, Mail, Calculator, Activity Monitor…) always float.
 - **Mouse** — <kbd>alt</kbd> + drag moves a window; drop it on another to swap them. Resize by dragging window edges.
 - **macOS desktops** — switch with <kbd>ctrl + ←/→</kbd> or a four-finger swipe.
 
@@ -206,37 +177,29 @@ The strip logic lives in [`rift/strip_key.sh`](.config/rift/strip_key.sh) (the k
 <details>
 	<summary><strong>SketchyBar</strong></summary>
 
-> My [`SketchyBar`](https://github.com/FelixKratz/SketchyBar) config is written in Lua ([`.config/sketchybar`](.config/sketchybar)) and shows the rift workspaces (click one to switch), the front app with the workspace layout (`bsp`, `scroll`, `master`…) in one pill, battery, volume, wifi, keyboard layout, a calendar and AI agent usage. One `rift-cli` query per workspace switch feeds the whole bar.
+> My [`SketchyBar`](https://github.com/FelixKratz/SketchyBar) config is written in Lua ([`.config/sketchybar`](.config/sketchybar)) and shows the rift workspaces (click one to switch), the front app with the workspace layout (`bsp`, `scroll`, `master`…) in one pill, battery, volume, wifi, keyboard layout, a calendar and AI agent usage. The bar shares one display query and one workspace query per display. See the [widget setup and click fix](.config/sketchybar/README.md).
 
 </details>
 
 ## Installation :memo:
 
-> You have to be in zsh shell for this installation, if you are running an old version of macOS you might need to switch away from bash
+On an Apple silicon Mac, clone this repository and run the installer.
 
-#### Step by step instructions
-
-1. This is to clone the repository without old commits, and enter inside it ⏳
-
-```bash
-git clone https://github.com/Jac-Zac/My-home-config.git --depth=1 && cd My-home-config
-```
-
-2. This command give execute permission to the script
-
-```bash
-chmod +x installer.sh
-```
-
-3. Run the script. If you want to get some more information you can start by running `./installer -h`
-
-```bash
+```sh
+git clone https://github.com/Jac-Zac/My-home-config.git --depth=1
+cd My-home-config
 ./installer.sh
 ```
 
-> You should close your terminal windows and open a new one, to reload the configurations
+Run `./installer.sh -h` for options. For an existing setup, `./installer.sh -r`
+previews config changes before copying files and syncing plugins. Replaced
+files get timestamped backups. Set `DOTFILES_YES=1` to approve the copy in
+an unattended restore. Open a new login shell afterwards.
 
-_Run `./installer.sh -r` on a machine that already has the packages to only restore the configuration (shell, tmux, rift, sketchybar...)_
+The full setup uses Homebrew to manage Rift, Borders and SketchyBar. It backs up
+the legacy Rift agent outside LaunchAgents. Use `brew bundle check --global --no-upgrade`
+to check dependencies. The Brewfile accepts system jq and existing Raycast and
+ChatGPT applications. Machine-specific shortcuts belong in `~/.config/aliases/local.zsh`.
 
 Config sync keeps your existing Zed settings, including SSH connections. Git reads shared
 defaults from `~/.config/git/config`, which includes the untracked `~/.config/git/local`
@@ -244,7 +207,6 @@ for your name, email and personal overrides. Sync preserves your existing Git id
 On macOS, the installer also installs a login agent that shares the shell's Claude,
 Codex, T3 and npm paths with apps. Reopen already-running apps to pick up changes.
 
-**Installation Completed !**
 
 ## Maintenance :gear:
 

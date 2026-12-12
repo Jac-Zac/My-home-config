@@ -11,19 +11,11 @@ On a fresh Mac (Apple silicon, macOS 14+):
    ```sh
    xcode-select --install
    ```
-3. **Clone to `~/.config/sketchybar`** (paths are fixed) — move any existing
-   config out of the way first:
-   ```sh
-   git clone <this repo> ~/.config/sketchybar
-   ```
-4. **Run the installer** — installs SketchyBar, Lua 5.4, SbarLua, the fonts
-   (SF Pro, SF Mono, SF Symbols, Hack Nerd Font), builds
-   the helpers and starts the bar:
-   ```sh
-   bash ~/.config/sketchybar/helpers/install.sh
-   ```
-   It ends with `helpers/doctor.sh`, a checklist of anything still missing
-   with the exact command to fix it.
+3. Run `./installer.sh` from the dotfiles checkout and select the full setup.
+   For a standalone install, copy just `.config/sketchybar` to `~/.config/sketchybar`
+   and run `bash ~/.config/sketchybar/helpers/install.sh`.
+4. The helper installer pairs Lua 5.5 with a pinned SbarLua build, compiles
+   the native helpers and starts the Homebrew service.
 5. **Hide the macOS menu bar** — System Settings → Control Center →
    *Automatically hide and show the menu bar* → **Always**.
 6. **One-time permissions** (macOS asks the first time you use each):
@@ -35,6 +27,22 @@ On a fresh Mac (Apple silicon, macOS 14+):
 
 Re-run `bash ~/.config/sketchybar/helpers/doctor.sh` any time something
 looks off.
+
+### Widget clicks on macOS 27
+
+On macOS 27 with SketchyBar 2.24.1, the hidden system menu can intercept
+clicks. [The service script](helpers/service.sh) builds a pinned copy with
+[the proposed upstream fix](https://github.com/FelixKratz/SketchyBar/pull/892).
+The bar sits above the hidden menu and yields when the system menu opens.
+The Homebrew executable stays intact. Both modes use the same service label.
+
+- To apply the fix, run `bash ~/.config/sketchybar/helpers/service.sh`.
+- To restore the packaged build, run `brew services restart sketchybar`.
+- On a different version, the script selects the packaged build automatically.
+
+A new executable may need fresh Calendar and Bluetooth permissions. Open
+the calendar and volume widgets after unlocking. The calendar popup links
+to Privacy & Security if access is denied.
 
 ### Optional
 
@@ -72,6 +80,7 @@ Click a cell to open its popup; click it again or anywhere else to close.
 | Setting | Meaning |
 |---|---|
 | `calendars` | limit the calendar to these calendar names (as in Calendar.app); empty = all |
+| `t3_activity` | Show the optional local T3 activity widget (off by default) |
 | `calendar_app` | app opened by *Calendar ↗* (default Notion Calendar) |
 | `next_event_minutes` | how early the next meeting appears (0 = only while it runs) |
 

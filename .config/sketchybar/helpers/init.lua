@@ -1,30 +1,16 @@
--- Add the sketchybar module to the package cpath
-package.cpath = package.cpath .. ";" .. os.getenv("HOME") .. "/.local/share/sketchybar_lua/?.so"
+-- Load the SbarLua build that matches sketchybarrc's interpreter.
+package.cpath = os.getenv("HOME") .. "/.local/share/sketchybar_lua/5.5/?.so;" .. package.cpath
 
--- Called after the first configuration is committed. Checking and compiling
--- both run in a child process; a cold Swift build must never delay the bar.
+-- Run Make after first paint. Recipes signal when a helper was rebuilt so
+-- watchers that started before the binary was available can be restarted.
 return function()
 	local dir = os.getenv("HOME") .. "/.config/sketchybar/helpers"
-	local pairs_ = {
-		{ "menus/menus.c", "menus/bin/menus" },
-		{ "audio.swift", "audio" },
-		{ "events.swift", "events" },
-		{ "kbswitch.swift", "kbswitch" },
-		{ "cc.swift", "cc" },
-		{ "clickaway.swift", "clickaway" },
-		{ "calgrid.swift", "calgrid" },
-	}
-	local checks = {}
-	for _, p in ipairs(pairs_) do
-		checks[#checks + 1] = '[ ! -x "' .. p[2] .. '" ] || [ "' .. p[1] .. '" -nt "' .. p[2] .. '" ]'
-	end
-	local quoted_dir = "'" .. dir:gsub("'", "'\\''") .. "'"
-	sbar.exec("cd " .. quoted_dir .. " && if " .. table.concat(checks, " || ")
-		.. "; then make >&2 && printf rebuilt; fi", function(out, code)
+	local targets = require("settings").t3_activity and "all t3_activity" or "all"
+	local cmd = "cd '" .. dir:gsub("'", "'\\''") .. "' && make -s " .. targets
+	sbar.exec(cmd, function(out, code)
 		if code ~= 0 then
-			print("Helper build failed; see the SketchyBar log.")
-		elseif out == "rebuilt" then
-			-- Restart watchers and readers that may have missed a missing helper.
+			print("Helper build failed. See the SketchyBar log.")
+		elseif out and out:find("rebuilt", 1, true) then
 			sbar.exec("sketchybar --reload")
 		end
 	end)

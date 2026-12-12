@@ -11,7 +11,7 @@ Polls the same server-side endpoints the CLIs (and T3 Code) use:
   Codex:  GET https://chatgpt.com/backend-api/wham/usage
     Bearer <$CODEX_HOME/auth.json tokens.access_token>
     + ChatGPT-Account-Id: <tokens.account_id>
-    (401 -> refresh via POST https://auth.openai.com/oauth/token)
+    The CLI owns login and token refresh. A 401 keeps the last snapshot.
 
 Writes (atomically, only on success):
   ~/.cache/sketchybar/claude-api.json  {"t":epoch,"limits":{"5h":{"used":%,"resets_at":epoch},"week":{...}}}
@@ -28,9 +28,9 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 
 HOME = os.path.expanduser("~")
@@ -68,7 +68,6 @@ CLAUDE_DIR = config_dir("CLAUDE_CONFIG_DIR", ".claude")
 CODEX_AUTH = os.path.join(config_dir("CODEX_HOME", ".codex"), "auth.json")
 TIMEOUT = 10
 UA = "claude-code/2.0.36"
-CODEX_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
 # Failure backoff (aggressive 429 bucket on the Claude endpoint, offline host):
 BACKOFF_429 = 900  # 15 * 60
 BACKOFF_ERR = 300  # 5 * 60
@@ -104,10 +103,14 @@ def backoff_clear(out):
 
 def atomic_write(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(obj, f)
-    os.rename(tmp, path)
+    with tempfile.NamedTemporaryFile(mode="w", dir=os.path.dirname(path), delete=False) as f:
+        try:
+            json.dump(obj, f)
+            f.close()
+            os.replace(f.name, path)
+        finally:
+            if os.path.exists(f.name):
+                os.unlink(f.name)
 
 
 def iso_epoch(s):
@@ -204,40 +207,6 @@ def fetch_claude(force=False):
     return True
 
 
-def codex_refresh(tokens):
-    data = urllib.parse.urlencode(
-        {
-            "grant_type": "refresh_token",
-            "client_id": CODEX_CLIENT_ID,
-            "refresh_token": tokens["refresh_token"],
-        }
-    ).encode()
-    req = urllib.request.Request(
-        "https://auth.openai.com/oauth/token",
-        data=data,
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    )
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        d = json.loads(r.read().decode())
-    tokens["access_token"] = d.get("access_token", tokens["access_token"])
-    if d.get("refresh_token"):
-        tokens["refresh_token"] = d["refresh_token"]
-    if d.get("id_token"):
-        tokens["id_token"] = d["id_token"]
-    # persist atomically, keep 0600, preserve other auth.json keys
-    auth = json.load(open(CODEX_AUTH))
-    auth["tokens"] = tokens
-    from datetime import datetime, timezone
-
-    auth["last_refresh"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-    tmp = CODEX_AUTH + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(auth, f)
-    os.chmod(tmp, 0o600)
-    os.rename(tmp, CODEX_AUTH)
-    return tokens
-
-
 def fetch_codex(force=False):
     if not force:
         left = backoff_left(CODEX_OUT)
@@ -245,7 +214,8 @@ def fetch_codex(force=False):
             print(f"codex: backoff {left}s", file=sys.stderr)
             return False
     try:
-        auth = json.load(open(CODEX_AUTH))
+        with open(CODEX_AUTH) as f:
+            auth = json.load(f)
         tokens = auth.get("tokens") or {}
         access, account = tokens.get("access_token"), tokens.get("account_id")
         if not access or not account:
@@ -255,29 +225,17 @@ def fetch_codex(force=False):
         print(f"codex: auth.json unreadable ({e})", file=sys.stderr)
         return False
 
-    def get(access):
-        req = urllib.request.Request(
-            "https://chatgpt.com/backend-api/wham/usage",
-            headers={"Authorization": f"Bearer {access}", "ChatGPT-Account-Id": account},
-        )
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return json.loads(r.read().decode())
-
+    req = urllib.request.Request(
+        "https://chatgpt.com/backend-api/wham/usage",
+        headers={"Authorization": f"Bearer {access}", "ChatGPT-Account-Id": account},
+    )
     try:
-        d = get(access)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            d = json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
-        if e.code == 401 and tokens.get("refresh_token"):
-            try:
-                tokens = codex_refresh(tokens)
-                d = get(tokens["access_token"])
-            except Exception as e2:
-                backoff_set(CODEX_OUT, BACKOFF_ERR)
-                print(f"codex: refresh failed ({type(e2).__name__})", file=sys.stderr)
-                return False
-        else:
-            backoff_set(CODEX_OUT, BACKOFF_429 if e.code == 429 else BACKOFF_ERR)
-            print(f"codex: http {e.code}", file=sys.stderr)
-            return False
+        backoff_set(CODEX_OUT, BACKOFF_429 if e.code == 429 else BACKOFF_ERR)
+        print(f"codex: http {e.code}", file=sys.stderr)
+        return False
     except Exception as e:
         backoff_set(CODEX_OUT, BACKOFF_ERR)
         print(f"codex: {type(e).__name__}", file=sys.stderr)
@@ -311,9 +269,6 @@ def fetch_codex(force=False):
             continue
         take(extra.get("primary_window"))
         take(extra.get("secondary_window"))
-    for key in ("account_id", "email", "plan_type"):
-        if d.get(key) is not None:
-            out[key] = d[key]
     if "cx5" not in out and "cxW" not in out:
         print("codex: no windows", file=sys.stderr)
         return False

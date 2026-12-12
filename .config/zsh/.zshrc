@@ -8,7 +8,7 @@ fi
 bindkey -r "^J"
 bindkey -r "^K"
 
-# History in cache directory:
+# Shared command history
 HISTSIZE=10000
 SAVEHIST=10000
 HISTFILE=${ZDOTDIR}/.zsh_history
@@ -19,7 +19,6 @@ setopt EXTENDED_HISTORY
 setopt HIST_EXPIRE_DUPS_FIRST
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_SPACE
-setopt INC_APPEND_HISTORY
 
 # Load aliases and shortcuts if existent.
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/aliases/aliasrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/aliases/aliasrc"
@@ -39,12 +38,6 @@ _comp_options+=(globdots)		# Include hidden files.
 bindkey -v
 export KEYTIMEOUT=1
 
-# Enable searching through history
-# bindkey '^R' history-incremental-pattern-search-backward
-
-# Edit line in vim buffer ctrl-v
-# autoload edit-command-line; zle -N edit-command-line
-# bindkey '^v' edit-command-line
 # Enter vim buffer from normal mode
 autoload -U edit-command-line && zle -N edit-command-line && bindkey -M vicmd "^v" edit-command-line
 
@@ -53,10 +46,6 @@ bindkey -M menuselect 'h' vi-backward-char
 bindkey -M menuselect 'j' vi-down-line-or-history
 bindkey -M menuselect 'k' vi-up-line-or-history
 bindkey -M menuselect 'l' vi-forward-char
-bindkey -M menuselect 'left' vi-backward-char
-bindkey -M menuselect 'down' vi-down-line-or-history
-bindkey -M menuselect 'up' vi-up-line-or-history
-bindkey -M menuselect 'right' vi-forward-char
 
 # Fix backspace bug when switching modes
 bindkey "^?" backward-delete-char
@@ -118,5 +107,4 @@ source $HOME/.config/shell/fast-syntax-highlighting/fast-syntax-highlighting.plu
 eval "$(zoxide init zsh)"
 
 # Tv shell integration
-# eval "$(tv init zsh)"
 eval "$(tv init zsh | sed 's/history -n -1 0/fc -ln -1 0/')"

@@ -31,3 +31,8 @@
 	minus-emph-style = black red
 	plus-style = brightgreen
 	plus-emph-style = black green
+
+# TPM expands plugin names to this legacy GitHub URL. Use normal HTTPS
+# for both fresh installs and updates of previously cloned plugins.
+[url "https://github.com/"]
+	insteadOf = https://git::@github.com/
