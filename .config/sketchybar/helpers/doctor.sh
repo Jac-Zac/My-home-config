@@ -10,8 +10,18 @@ font() { ls "$HOME/Library/Fonts" /Library/Fonts 2>/dev/null | grep -qi "$1"; }
 
 echo "Required"
 pgrep -x sketchybar >/dev/null && pass "sketchybar running" || fix "sketchybar not running" "bash $DIR/helpers/service.sh"
-/opt/homebrew/opt/lua/bin/lua -e 'assert(_VERSION == "Lua 5.5")' 2>/dev/null && pass "Lua 5.5" || fix "Lua 5.5 missing" "brew install lua"
-[ -f "$HOME/.local/share/sketchybar_lua/5.5/sketchybar.so" ] && pass "SbarLua" || fix "SbarLua missing" "bash $DIR/helpers/install.sh"
+lua=/opt/homebrew/opt/lua/bin/lua
+if version=$("$lua" -E -e 'print(assert(_VERSION:match("^Lua (%d+%.%d+)$")))' 2>/dev/null); then
+  pass "Lua $version"
+  if LUA_CPATH="$HOME/.local/share/sketchybar_lua/$version/?.so" LUA_PATH= LUA_INIT= \
+      "$lua" -e 'assert(require("sketchybar").exec)' 2>/dev/null; then
+    pass "SbarLua loads with Lua $version"
+  else
+    fix "SbarLua could not load with Lua $version" "bash $DIR/helpers/install.sh --module-only"
+  fi
+else
+  fix "Homebrew Lua missing or unusable" "brew install lua"
+fi
 font "SF-Pro" && pass "SF Pro" || fix "SF Pro font missing" "brew install --cask font-sf-pro"
 font "SF-Mono" && pass "SF Mono" || fix "SF Mono font missing" "brew install --cask font-sf-mono"
 font "HackNerdFont" && pass "Hack Nerd Font" || fix "Hack Nerd Font missing (agent, Wi-Fi, device glyphs)" "brew install --cask font-hack-nerd-font"

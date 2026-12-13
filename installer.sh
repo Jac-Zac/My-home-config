@@ -156,7 +156,7 @@ _syncConfig_() (
         (umask 077; git config --file "$identity" "$key" "$value") || return $?
       fi
     done
-    # Prepare the matching module before a running bar can hotload Lua 5.5.
+    # Prepare the matching module before a running bar can reload its config.
     if [ -f "$source/sketchybar/helpers/install.sh" ] && command -v sketchybar >/dev/null; then
       bash "$source/sketchybar/helpers/install.sh" --module-only || return $?
     fi

@@ -14,8 +14,9 @@ On a fresh Mac (Apple silicon, macOS 14+):
 3. Run `./installer.sh` from the dotfiles checkout and select the full setup.
    For a standalone install, copy just `.config/sketchybar` to `~/.config/sketchybar`
    and run `bash ~/.config/sketchybar/helpers/install.sh`.
-4. The helper installer pairs Lua 5.5 with a pinned SbarLua build, compiles
-   the native helpers and starts the Homebrew service.
+4. The helper installer builds a pinned SbarLua revision against the installed
+   Homebrew Lua, verifies it loads, compiles the native helpers and starts the
+   Homebrew service.
 5. **Hide the macOS menu bar** — System Settings → Control Center →
    *Automatically hide and show the menu bar* → **Always**.
 6. **One-time permissions** (macOS asks the first time you use each):
@@ -27,6 +28,10 @@ On a fresh Mac (Apple silicon, macOS 14+):
 
 Re-run `bash ~/.config/sketchybar/helpers/doctor.sh` any time something
 looks off.
+
+After a Homebrew upgrade to a new Lua major or minor version, run
+`bash ~/.config/sketchybar/helpers/install.sh --module-only` and reload SketchyBar.
+Each Lua major/minor version has its own SbarLua build.
 
 ### Widget clicks on macOS 27
 

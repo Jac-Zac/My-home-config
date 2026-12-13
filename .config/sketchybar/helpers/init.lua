@@ -1,5 +1,6 @@
 -- Load the SbarLua build that matches sketchybarrc's interpreter.
-package.cpath = os.getenv("HOME") .. "/.local/share/sketchybar_lua/5.5/?.so;" .. package.cpath
+local lua_version = assert(_VERSION:match("^Lua (%d+%.%d+)$"))
+package.cpath = os.getenv("HOME") .. "/.local/share/sketchybar_lua/" .. lua_version .. "/?.so;" .. package.cpath
 
 -- Run Make after first paint. Recipes signal when a helper was rebuilt so
 -- watchers that started before the binary was available can be restarted.
