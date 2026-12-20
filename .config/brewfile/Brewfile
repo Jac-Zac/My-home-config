@@ -111,7 +111,7 @@ cask "sf-symbols"
 # ─── Apps ────────────────────────────────────────────────────────────────────
 cask "ghostty"
 cask "zed"
-cask "helium-browser"
+cask "ardia" unless File.directory?("/Applications/Ardia.app")
 cask "zen"
 cask "raycast" unless File.directory?("/Applications/Raycast.app")
 cask "claude"

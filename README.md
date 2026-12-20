@@ -40,7 +40,7 @@
 - **Font** • [`Inconsolata Nerd`](https://github.com/ryanoasis/nerd-fonts)
 - **System information** • [`fastfetch`](https://github.com/fastfetch-cli/fastfetch)
 - **Launcher** • [`Raycast`](https://www.raycast.com/)
-- **Browser** • [`Helium`](https://github.com/imputnet/helium)
+- **Browser** • [Ardia](https://ardia.dev/)
 - **Wallpapers** • [`Southern Live Oak`](https://www.unitus.it/wp-content/uploads/2024/09/pexels-veeterzy-38136-scaled.jpg)
 
 ## Motivation 💭
@@ -98,20 +98,17 @@ The Brewfile supplies the tools. The two custom channels live in [the cable dire
 </details>
 
 <details>
-	<summary><strong>Helium Browser</strong></summary>
+	<summary><strong>Ardia browser</strong></summary>
 
-> [`Helium`](https://github.com/imputnet/helium) is a privacy-first, fast Chromium-based browser and my main browser (<kbd>command + 0</kbd>). Furthermore use 1.1.1.1 as your DNS Server
+I use [Ardia](https://ardia.dev/) with a Catppuccin Mocha theme matched to my T3 Code setup. The sidebar hides while I read. I keep the browser controls at 110% and web pages at 100%.
 
-- Privacy-focused with uBlock Origin built in
-- No bloat or unnecessary features
-- Available at [helium.computer](https://helium.computer/) or with `brew install --cask helium-browser`
+![Ardia with the sidebar open on the Catppuccin homepage](.assets/ardia.png)
 
-### Extensions I suggest
+**⌘0** brings Ardia forward through Rift. **⌘E** opens the command bar, and **Ctrl+Tab** switches between recently used tabs. My optional macOS helper adds **Ctrl+J/K** for moving down and up through results.
 
-- I suggest the [0xMH YouTube Shorts blocker](https://github.com/0xMH/ublock-youtube-shorts) filter list for uBlock to hide Shorts.
-- [`SponsorBlock`](https://sponsor.ajay.app/)
-- [`Vimium`](https://github.com/philc/vimium) with custom [nord theme](https://github.com/Foldex/vimium-dark-themes/tree/master)
-- [`Stylus`](https://github.com/openstyles/stylus) with [nord theme for youtube](https://github.com/MajesticWaffle/Youtube-Nord-Theme) and this for [whatsapp](https://github.com/vednoc/dark-whatsapp)
+![Ardia tab search filtering open tabs by Catppuccin](.assets/ardia-search.png)
+
+Run `python3 browser/setup.py` from the repo root to restore the browser files. The [Ardia setup guide](browser/README.md) covers the profile colour, extensions, Vim shortcuts and YouTube Shorts filter.
 
 </details>
 

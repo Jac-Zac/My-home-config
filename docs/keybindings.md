@@ -31,7 +31,7 @@ workspaces.
 | Keybind                            | Action                  |
 | ---------------------------------- | ----------------------- |
 | <kbd>command + shift + enter</kbd> | Terminal (Ghostty)      |
-| <kbd>command + 0</kbd>             | Browser (Helium)        |
+| <kbd>command + 0</kbd>             | Browser (Ardia)        |
 | <kbd>command + m</kbd>             | WhatsApp                |
 | <kbd>command + g</kbd>             | T3 Code (Beta)          |
 | <kbd>command + space</kbd>         | Raycast *(Raycast)*     |

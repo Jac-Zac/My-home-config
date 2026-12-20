@@ -173,7 +173,7 @@ hyper = "Ctrl + Alt + Meta"
 [keys]
 # ---- apps ----
 "Meta + Shift + Enter" = { exec = ["open", "-a", "Ghostty"] }
-"Meta + 0" = { exec = ["open", "-a", "/Applications/Helium.app"] }
+"Meta + 0" = { exec = ["open", "-a", "/Applications/Ardia.app"] }
 "Meta + M" = { exec = ["open", "-a", "/Applications/WhatsApp.app"] }
 "Meta + G" = { exec = ["open", "-a", "/Applications/T3 Code (Beta).app"] }
 
@@ -218,7 +218,7 @@ hyper = "Ctrl + Alt + Meta"
 "Meta + Shift + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
 
 # cmd-shift-up / cmd-shift-down: move window to the display above (external) /
-# below (laptop). Dragging Helium/Ghostty there snaps back; alt-drag works.
+# below (laptop). Dragging windows there can snap back; alt-drag works.
 "Meta + ArrowUp" = "show_mission_control_all" # workspace overview
 "Meta + Shift + ArrowUp" = { move_window_to_display = { selector = "up" } }
 "Meta + Shift + ArrowDown" = { move_window_to_display = { selector = "down" } }
