@@ -55,7 +55,7 @@ alignment = "center"
 focus_navigation_style = "niri"
 
 # master-stack (cmd-shift-e): 2 windows = 50/50, more = master half + the
-# rest split evenly in the stack. cmd-shift-p promotes the focused window.
+# rest split evenly in the stack.
 [settings.layout.master_stack]
 master_ratio = 0.5
 
@@ -234,7 +234,6 @@ hyper = "Ctrl + Alt + Meta"
 ]
 "Meta + Shift + S" = { set_workspace_layout = { mode = "scrolling" } }
 "Meta + Shift + E" = { set_workspace_layout = { mode = "master_stack" } }
-"Meta + Shift + P" = "promote_to_master"
 
 # maximize focused window within the gaps (toggle; any layout incl. scrolling)
 "Meta + Shift + M" = "toggle_fullscreen_within_gaps"

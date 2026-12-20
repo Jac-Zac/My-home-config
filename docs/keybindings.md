@@ -97,7 +97,6 @@ These change the **current workspace** only.
 | ---------------------------------- | -------------------------------------------------------- |
 | <kbd>command + shift + b</kbd>     | **bsp** — every new window halves the focused one, 50/50 |
 | <kbd>command + shift + e</kbd>     | **master-stack** — master on the left half, the rest stacked evenly on the right |
-| <kbd>command + shift + p</kbd>     | Master-stack: make the focused window the master         |
 | <kbd>command + shift + s</kbd>     | **scrolling** strip (automatic on the second display)    |
 | <kbd>command + shift + f</kbd>     | **floating** — rift stops tiling this workspace          |
 

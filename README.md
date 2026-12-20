@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <img width="60%" height="100%" src="https://raw.githubusercontent.com/Jac-Zac/My-home-config/master/.assets/logo.png"/>
+  <img width="60%" height="100%" src=".assets/logo.png"/>
 </p>
 
 <p align="center">
@@ -15,19 +15,14 @@
 <hr>
 
 <p align="center">
-	This configuration repo contains everything to set up my terminal from scratch in two scripts. It also has a very easy way to update your old configuration to keep it up to date.
+	I mainly created this repo to always have my config with me. It has everything I use to set up my Mac from scratch, plus a smaller setup for remote Linux machines.
 </p>
 
-## Configuration :computer:<img alt="" align="right" src="https://img.shields.io/github/repo-size/Jac-Zac/My-Home-Config?color=gree&style=flat-square"/>
+## Configuration :computer:
 
-  <img href=".assets/new_showcase.png" src="https://raw.githubusercontent.com/Jac-Zac/My-home-config/master/.assets/new_showcase.png" alt="minimal" align="right" width="400px"/>
-</a>
+<img src=".assets/new_showcase.png" alt="My macOS desktop setup" align="right" width="400">
 
-#### Welcome to my configuration showcase
-
-:octocat: _Those are some details about my setup_
-
-- **OS** • `MacOS/Arch Linux`
+- **OS** • macOS
 - **WM** • [`rift`](https://github.com/acsandmann/rift) (tiling + hotkeys)
 - **Bar** • [`SketchyBar`](https://github.com/FelixKratz/SketchyBar) + [`JankyBorders`](https://github.com/FelixKratz/JankyBorders)
 - **Shell** • [`zsh`](https://www.zsh.org/) -> [`powerlevel10k`](https://github.com/romkatv/powerlevel10k)
@@ -36,64 +31,37 @@
 - **Session Manager** • [`sesh`](https://github.com/joshmedeski/sesh) + [`tmux`](https://github.com/tmux/tmux)
 - **Editor** • [`Neovim`](https://github.com/neovim/neovim/) / [`Zed`](https://zed.dev)
 - **AI tools** • [`T3 Code`](https://t3.codes/)
-- **Theme** • [`Nord`](https://github.com/arcticicestudio/nord-iterm2)
+- **Terminal theme** • [Nord](.config/ghostty/config)
 - **Font** • [`Inconsolata Nerd`](https://github.com/ryanoasis/nerd-fonts)
 - **System information** • [`fastfetch`](https://github.com/fastfetch-cli/fastfetch)
 - **Launcher** • [`Raycast`](https://www.raycast.com/)
 - **Browser** • [Ardia](https://ardia.dev/)
 - **Wallpapers** • [`Southern Live Oak`](https://www.unitus.it/wp-content/uploads/2024/09/pexels-veeterzy-38136-scaled.jpg)
 
-## Motivation 💭
-
-_I mainly created this to always have my config with me, but I would really be happy if anybody wanted to try it. Furthermore I think that if I can help someone with this it is worth sharing it._
-
-### Updating :calendar:
-
-Run `./installer.sh -u` from the checkout. It pulls with `--ff-only`, updates
-Homebrew packages, restores tracked files and updates plugins. A failed pull
-stops the update. Use `./installer.sh -r` to restore the current checkout
-without upgrading Homebrew packages.
-
 ### Customizations 🔧
 
-##### This setup is made for macOS (with a minimal Arch Linux setup as well)
-
 <details>
-	<summary><strong>System Preferences</strong></summary>
+	<summary><strong>System Settings</strong></summary>
 
-> I'd like to load all of those preferences automatically with the default command in the future
+I hide the menu bar automatically, show scroll bars only when scrolling and turn off wallpaper tinting. You can find these options by searching for “menu bar”, “scroll bars” and “wallpaper tinting” in System Settings.
 
-- I also suggest to Automatically Hide & Show the Menu Bar and also set show scroll bar in all the application only when scrolling (system Preferences -> General)
-- Absolutely disable wallpaper tinting in windows inside system preferences > general on macOS Big Sur
-<!-- - Enable Reduce Motion (System Settings -> Accessibility -> Motion). It swaps the desktop-switch slide for a fast fade and lowers WindowServer work. Applied automatically by `installer.sh -p`. -->
-
-![showcase](.assets/preference.png)
+I use `./installer.sh -p` for keyboard repeat, Dock settings, trackpad gestures, desktop shortcuts, Finder and screenshots. It asks before applying the changes and restarts the Dock, Finder and SystemUIServer.
 
 </details>
 
 <details>
-	<summary><strong>Edit your shell configurations</strong></summary>
+	<summary><strong>Ghostty, zsh and tmux</strong></summary>
 
-> Shell configurations
+I usually open one [Ghostty](.config/ghostty/config) window and split it into panes with [tmux](.config/tmux/tmux.conf). I use [sesh](.config/sesh/sesh.toml) to switch between projects.
 
-_If you want you can go to [`~/.config/zsh`](.config/zsh) to edit your [`.zshrc`](.config/zsh/.zshrc) and you can uncomment lines._
-_You can also edit your prompt in the [`~/.config/zsh/.p10k.zsh`](.config/zsh/.p10k.zsh)_
-
-![showcase](https://github.com/Jac-Zac/paleofetch-mac-prettier/raw/master/.gitlab/example.png)
-
-</details>
-
-<details>
-	<summary><strong>Television + sesh</strong></summary>
+My shell config lives in [`.zshrc`](.config/zsh/.zshrc). You can also edit the [Powerlevel10k prompt](.config/zsh/.p10k.zsh) and [Fastfetch layout](.config/fastfetch/config.jsonc).
 
 The tmux prefix is `Ctrl+A`.
 
-- `Cmd+S` in Ghostty or `prefix + s` opens the native `sesh` picker with previews.
-- `prefix + S` opens Television’s SSH launcher. It creates or resumes a host session.
-- `prefix + t` shows the tmux clock.
-- Television handles `Ctrl+T` for autocomplete, `Ctrl+R` for history and `f` for zoxide directories.
-
-The Brewfile supplies the tools. The two custom channels live in [the cable directory](.config/television/cable).
+- `Cmd+S` in Ghostty or `prefix + s` opens the sesh picker with previews.
+- `prefix + %` splits the pane side by side. `prefix + "` stacks panes vertically.
+- `prefix + S` opens Television’s SSH launcher to create or resume a host session.
+- `Ctrl+T`, `Ctrl+R` and `f` open Television for autocomplete, history and zoxide directories.
 
 </details>
 
@@ -115,7 +83,7 @@ Run `python3 browser/setup.py` from the repo root to restore the browser files. 
 <details>
 	<summary><strong>My nvim configuration</strong></summary>
 
-![showcase](.assets/nvim.png)
+![My Neovim setup in 2022](.assets/nvim.png)
 
 My Neovim config lives in its own repo: [`astronvim_jaczac`](https://github.com/Jac-Zac/astronvim_jaczac), built on top of [AstroNvim](https://github.com/AstroNvim/AstroNvim). The installer clones it with `./installer.sh -n`.
 
@@ -160,31 +128,40 @@ The strip logic lives in [`rift/strip_key.sh`](.config/rift/strip_key.sh) (the k
 <details>
 	<summary><strong>SketchyBar</strong></summary>
 
-> My [`SketchyBar`](https://github.com/FelixKratz/SketchyBar) config is written in Lua ([`.config/sketchybar`](.config/sketchybar)) and shows the rift workspaces (click one to switch), the front app with the workspace layout (`bsp`, `scroll`, `master`…) in one pill, battery, volume, wifi, keyboard layout, a calendar and AI agent usage. The bar shares one display query and one workspace query per display. See the [widget setup and click fix](.config/sketchybar/README.md).
+![SketchyBar with Rift workspace 03 active, T3 Code and the bsp layout](.assets/sketchybar.png)
+
+My [SketchyBar config](.config/sketchybar) is written in Lua. Click a Rift workspace to switch to it. The bar shows the front app and layout, battery, volume, Wi-Fi, keyboard layout, calendar and AI usage. See the [widget setup](.config/sketchybar/README.md).
 
 </details>
 
 ## Installation :memo:
 
-On an Apple silicon Mac, clone this repository and run the installer.
+On an Apple silicon Mac, clone the repo and preview the files that would change.
 
 ```sh
-git clone https://github.com/Jac-Zac/My-home-config.git --depth=1
+git clone --depth=1 https://github.com/Jac-Zac/My-home-config.git
 cd My-home-config
-./installer.sh
+./installer.sh --dry-run
 ```
 
-Run `./installer.sh -h` for options. For an existing setup, `./installer.sh -r`
-previews config changes before copying files and syncing plugins. Replaced
-files get timestamped backups. Set `DOTFILES_YES=1` to approve the copy in
-an unattended restore. Open a new login shell afterwards.
+Run `./installer.sh` for the guided setup. It asks about Homebrew packages and apps, macOS preferences and Neovim separately. Open a new terminal afterwards.
+
+| Command | What it does on macOS |
+| --- | --- |
+| `./installer.sh --dry-run` | Preview config files and the `~/.zprofile` link |
+| `./installer.sh -r` | Restore the current checkout and sync plugins |
+| `./installer.sh -u` | Pull with `--ff-only`, update Homebrew packages and restore the config |
+| `./installer.sh -p` | Apply my macOS preferences |
+| `./installer.sh -n` | Install or update my Neovim config |
+
+The installer asks before copying config files and backs up replaced files with a timestamp. Set `DOTFILES_YES=1` to approve the copy in an unattended restore.
 
 The full setup uses Homebrew to manage Rift, Borders and SketchyBar. It backs up
 the legacy Rift agent outside LaunchAgents. Use `brew bundle check --global --no-upgrade`
 to check dependencies. The Brewfile accepts system jq and existing Raycast and
 ChatGPT applications. Machine-specific shortcuts belong in `~/.config/aliases/local.zsh`.
 
-Config sync keeps your existing Zed settings, including SSH connections. Git reads shared
+Config sync keeps your existing sesh and Zed settings, including SSH connections. Git reads shared
 defaults from `~/.config/git/config`, which includes the untracked `~/.config/git/local`
 for your name, email and personal overrides. Sync preserves your existing Git identity.
 On macOS, the installer also installs a login agent that shares the shell's Claude,
@@ -193,14 +170,8 @@ Codex, T3 and npm paths with apps. Reopen already-running apps to pick up change
 
 ## Maintenance :gear:
 
-#### Routines you should implement into your mac usage
-
-_You should try to keep your system up to date, also follow the [`instruction under the updating section`](#Updating-calendar)_
-
-###### And I also use:
-
 - [`mole`](https://github.com/tw93/Mole) to clean up any junk that has built up.
-- [`ncdu`](https://github.com/rofl0r/ncdu) / [`gdu`](https://github.com/dundee/gdu) to check for big files and directory that I can delete
+- [`ncdu`](https://github.com/rofl0r/ncdu) / [`gdu`](https://github.com/dundee/gdu) to find large files and directories I can delete
 - [`upterm`](https://upterm.dev/) for instant terminal sharing and pair programming
 - [`sesh`](https://github.com/joshmedeski/sesh) to improve my tmux experience
 - [`Television`](https://github.com/alexpasmantier/television) a fast, fuzzy picker for everything (including history with `Ctrl-r`)
@@ -246,26 +217,12 @@ Downloads/plugins are pinned; existing uv/zsh are reused. For an exact config re
 For the README.md I took inspiration from [this repo](https://github.com/owl4ce/dotfiles), and for the bootstrap script I took inspiration from [this repo instead](https://github.com/natelandau/dotfiles).
 I also have many aliases ([`.config/aliases/aliasrc`](.config/aliases/aliasrc)), for example if you write `intel` in front of any command it will run under Rosetta, and `ngshare <port>` exposes a local port through ngrok.
 
-<h2 align="center">
-<hr>
-	Arch Linux
-</h2>
+## Arch Linux
 
-<em><p align="center">This is what a little showcase</p></em>
+This is my old Arch Linux setup on a Raspberry Pi 4 with [dwm](https://dwm.suckless.org/). I keep it here for reference. The Linux installer now uses the [HPC setup](#hpc-and-remote-linux-setup).
 
-<img src="https://raw.githubusercontent.com/Jac-Zac/My-home-config/master/.assets/Arch_rice.jpg"/>
-
-<em><p align="center">
-Now I also have a configuration for my Raspberry pi 4 running Arch with [dwm](https://dwm.suckless.org/) as a WM and I'm loving it so far, thus I'm thinking of posting that too in the future.
-I think I will do it if some asks for it
-
-</p></em>
-
----
+![My Arch Linux desktop in 2022](.assets/Arch_rice.jpg)
 
 ### Problems ❌
 
-If you happen to run into some problems you can just open an issue, I'll try to solve it as soon as possible. Otherwise you can contact me by sending me an email.
-
-> It is not been tested for a bit. Therefore feedback are appreciated
-
+If you run into any problems, feel free to open an issue. I’d be happy to hear how it works for you.

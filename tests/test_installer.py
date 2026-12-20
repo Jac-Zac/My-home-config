@@ -16,14 +16,14 @@ class InstallerTests(unittest.TestCase):
         self.home = self.root / 'home'
         self.repo = self.root / 'repo'
         self.home.mkdir()
-        for name in ('git/config', 'shell/profile', 'zed/settings.json'):
+        for name in ('git/config', 'shell/profile', 'zed/settings.json', 'sesh/sesh.toml'):
             p = self.repo / '.config' / name
             p.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / '.config' / name, p)
         subprocess.run(['git', 'init', '-q', str(self.repo)], check=True)
         subprocess.run(['git', '-C', str(self.repo), 'add', '.config'], check=True)
         self.library = self.root / 'installer-functions.sh'
-        self.library.write_text((ROOT / 'installer.sh').read_text().split('case "${1:-}" in')[0])
+        shutil.copy2(ROOT / 'installer.sh', self.library)
         self.env = dict(os.environ, HOME=str(self.home), TERM='dumb', SHELL='/bin/zsh',
                         GIT_CONFIG_GLOBAL=str(self.home / '.config/git/gitconfig'),
                         GIT_CONFIG_NOSYSTEM='1', DOTFILES_YES='1')
@@ -51,6 +51,30 @@ class InstallerTests(unittest.TestCase):
                 self.assertFalse(profile.is_symlink())
                 self.assertEqual(profile.read_text(), 'my profile')
                 self.assertFalse(list(self.home.rglob('*.before-*')))
+
+    def test_preview_does_not_write_even_with_auto_approval(self):
+        result = self.run_installer('_syncConfig_ preview')
+        self.assertIn('shell/profile', result.stdout)
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_restore_only_installs_sesh_defaults_once(self):
+        target = self.home / '.config/sesh/sesh.toml'
+        self.run_installer('_syncConfig_')
+        self.assertEqual(target.read_bytes(), (ROOT / '.config/sesh/sesh.toml').read_bytes())
+        target.write_text('blacklist = ["personal"]')
+        self.run_installer('_syncConfig_')
+        self.assertEqual(target.read_text(), 'blacklist = ["personal"]')
+        self.assertFalse(list(target.parent.glob('*.before-*')))
+
+    def test_guided_setup_can_skip_packages_and_neovim(self):
+        result = self.run_installer("""
+            _commandLineTools_() { :; }
+            _seekConfirmation_() { return 1; }
+            _brewInstallation_() { exit 88; }
+            _nvim_() { exit 89; }
+            _mainScript_
+        """)
+        self.assertIn('Selected steps completed', result.stdout)
 
     def test_backup_and_preserve_private_permissions(self):
         target = self.home / '.config/shell/profile'

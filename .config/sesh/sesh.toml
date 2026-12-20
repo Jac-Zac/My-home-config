@@ -9,6 +9,7 @@
 #  https://github.com/joshmedeski/sesh
 
 
+separator_aware = true
 blacklist = ["scratch", "opencode*"]
 
 [default_session]

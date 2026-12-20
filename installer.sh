@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # JacZac's dotfiles installer.
-#   ./installer.sh            full install (fresh machine)
+#   ./installer.sh            guided install (fresh machine)
 #   ./installer.sh -r         restore config only (no packages)
 #   ./installer.sh -u         update: git pull + sync config + plugins + packages
 # Run ./installer.sh -h for all options. Safe to re-run: existing files that
@@ -20,8 +20,6 @@ green=$(tput setaf 2 2>/dev/null || true)
 yellow=$(tput setaf 3 2>/dev/null || true)
 reset=$(tput sgr0 2>/dev/null || true)
 bold=$(tput bold 2>/dev/null || true)
-underline=$(tput smul 2>/dev/null || true)
-rm_underline=$(tput rmul 2>/dev/null || true)
 
 ############################
 #     General functions    #
@@ -71,23 +69,19 @@ _link_() {
 
 _usage_() {
   cat <<EOF
-  ${underline}Run the script with no options to install everything${rm_underline}
+Usage: ./installer.sh [option]
 
-  ${bold}$(basename "$0") [OPTION]${reset}
-  Configures macOS; on Linux uses HPC_config/setup.sh:
-    * Xcode Command Line Tools + Homebrew
-    * Packages and applications from the Brewfile
-    * Shell / tmux / window manager configuration
-    * macOS defaults
+  No option           Guided setup on macOS, HPC setup on Linux
+  -d, --dry-run       Preview macOS config files and the ~/.zprofile link only
+  -r, --restore       Restore config and sync plugins without installing Brew packages
+  -u, --update        Pull changes and restore. On macOS also upgrade Homebrew packages
+  -n, --nvim          Install or update my Neovim configuration
+  -p, --preferences   Apply macOS preferences after confirmation
+  -h, --help          Show this help
 
-  ${bold}Options:${reset}
-   ${yellow} -h, --help          Display this help and exit ${reset}
-   ${green} -u, --update        Pull the repo, sync config, update plugins and packages ${reset}
-    -r, --restore       Configure shell and plugins (Linux installs missing uv/zsh)
-    -n, --nvim          Install / update my nvim configuration
-    -p, --preferences   Load my custom macOS preferences
-
-  Set DOTFILES_YES=1 to approve config copies non-interactively.
+On macOS, replaced config files get a .before-<timestamp> backup.
+Set DOTFILES_YES=1 to approve config copies non-interactively.
+Linux restore and update run HPC_config/setup.sh and install missing uv/zsh.
 EOF
 }
 
@@ -98,7 +92,7 @@ EOF
 # Use one checked manifest for preview and copy. Preserve non-executable
 # permission bits (e.g. a private htop config) and existing Zed connections.
 _syncConfig_() (
-  local file changes profile link identity key value needs_link=0
+  local mode=${1:-apply} file changes profile link identity key value needs_link=0
   local config="$HOME/.config" source="$REPO/.config"
   profile="$config/shell/profile"
   link="$HOME/.zprofile"
@@ -106,9 +100,12 @@ _syncConfig_() (
   manifest=$(mktemp)
   trap 'rm -f "$manifest"' EXIT
   local paths=(.) profile_tracked=0 picker_tracked=0 modes=
-  if [ -e "$config/zed/settings.json" ] || [ -L "$config/zed/settings.json" ]; then
-    paths+=(':(exclude)zed/settings.json')
-  fi
+  for file in zed/settings.json sesh/sesh.toml; do
+    if [ -e "$config/$file" ] || [ -L "$config/$file" ]; then
+      paths+=(":(exclude)$file")
+      _info_ "Keeping existing $config/$file"
+    fi
+  done
   git -C "$source" ls-files -z -- "${paths[@]}" > "$manifest" || return $?
   [ -s "$manifest" ] || _die_ "No tracked configuration files found"
   while IFS= read -r -d '' file; do
@@ -136,14 +133,32 @@ _syncConfig_() (
     needs_link=1
     _info_ "Link $link to $profile"
   fi
+  if [ -n "$changes" ]; then
+    _info_ "Config changes in $config"
+    local entry path
+    while IFS= read -r entry; do
+      case "$entry" in
+        ?[fdL]???????\ *)
+          path=${entry#* }
+          if [ -e "$config/$path" ] || [ -L "$config/$path" ]; then
+            echo "  Update  $path"
+          else
+            echo "  Add     $path"
+          fi
+          ;;
+        ?*) echo "  $entry" ;;
+      esac
+    done <<< "$changes"
+  fi
+  if [ -z "$changes" ] && [ "$needs_link" = 0 ]; then
+    _ok_ "Config already up to date"
+  fi
+  if [ "$mode" = preview ]; then return 0; fi
   if [ -n "$changes" ] || [ "$needs_link" = 1 ]; then
-    if [ -n "$changes" ]; then printf '%s\n' "$changes"; fi
     if [ "${DOTFILES_YES:-}" != 1 ] && ! _seekConfirmation_ "Apply config changes and back up replaced files?"; then
       _warn_ "Config sync cancelled"
       return 1
     fi
-  else
-    _ok_ "Config already up to date"
   fi
 
   mkdir -p "$config" "$HOME/.cache/zsh" "$HOME/.cache/wget"
@@ -269,9 +284,9 @@ _startServices_() {
 
 _macSystemPrefs_() {
   [ "$OS" = "Darwin" ] || { _warn_ "macOS preferences only apply on macOS"; return 0; }
-  _seekConfirmation_ "Set mac system preference defaults?" || return 0
+  _seekConfirmation_ "Apply my keyboard, Dock, trackpad, Finder and screenshot settings and restart Dock, Finder and SystemUIServer?" || return 0
 
-  if _seekConfirmation_ "Would you like to set your computer name (as done via System Preferences >> Sharing)?"; then
+  if _seekConfirmation_ "Change the computer name and host names?"; then
     sudo -v
     read -r -p "What would you like the name to be? " COMPUTER_NAME
     sudo scutil --set ComputerName "${COMPUTER_NAME}"
@@ -371,15 +386,14 @@ _update_() {
 ####################################
 
 _mainScript_() {
-  echo "${bold}${underline}Welcome to JacZac's Dotfiles automatic installation${reset}${rm_underline}"
-  echo
+  _info_ "Welcome to JacZac's dotfiles"
 
   if [ "$OS" = "Darwin" ]; then
     _commandLineTools_
-    _brewInstallation_
     local full=0
-    if _seekConfirmation_ "Do you want to install everything I have on my mac (Brewfile, rift, sketchybar...)?"; then
+    if _seekConfirmation_ "Install Homebrew packages and apps, then start Rift, Borders and SketchyBar?"; then
       full=1
+      _brewInstallation_
       _packagesInstallation_
     fi
     _shellConfig_
@@ -393,7 +407,7 @@ _mainScript_() {
     return $?
   fi
 
-  _nvim_
+  if _seekConfirmation_ "Install or update my Neovim configuration?"; then _nvim_; fi
   _ok_ "Selected steps completed. Open a new terminal to load the configuration."
 }
 
@@ -401,9 +415,16 @@ _mainScript_() {
 #         Get flags        #
 ############################
 
+if [ "${BASH_SOURCE[0]}" != "$0" ]; then return 0; fi
+if [ "$#" -gt 1 ]; then _die_ "Choose one option at a time. Run ./installer.sh --help for usage."; fi
+
 case "${1:-}" in
   "") _mainScript_ ;;
   -h | --help) _usage_ ;;
+  -d | --dry-run)
+    [ "$OS" = Darwin ] || _die_ "Config preview is available only on macOS"
+    _syncConfig_ preview
+    ;;
   -u | --update) _update_ ;;
   -r | --restore) _shellConfig_ ;;
   -n | --nvim) _nvim_ ;;
