@@ -113,20 +113,6 @@ Run `python3 browser/setup.py` from the repo root to restore the browser files. 
 </details>
 
 <details>
-	<summary><strong>Zen Browser (secondary)</strong></summary>
-
-> I still keep [`Zen`](https://www.zen-browser.app/) around as a Firefox-based alternative. I run it in compact mode with these keybindings:
-
-| Command | Description |
-| ------- | ----------- |
-| Cmd - S | Sidebar     |
-| Cmd - B | Topbar      |
-
-![showcase](.assets/zen.png)
-
-</details>
-
-<details>
 	<summary><strong>My nvim configuration</strong></summary>
 
 ![showcase](.assets/nvim.png)

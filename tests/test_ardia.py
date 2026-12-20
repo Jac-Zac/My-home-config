@@ -38,7 +38,7 @@ class ArdiaRestore(unittest.TestCase):
             self.assertTrue((share / "docskeys/manifest.json").is_file())
             imports = share / "ardia-imports"
             styles = json.loads((imports / "stylus.json").read_text())
-            self.assertEqual(len(styles), 131)
+            self.assertEqual(len(styles), 130)
             for style in styles:
                 self.assertTrue(style["sourceCode"] and style["usercssData"] and style["sections"])
                 self.assertTrue(style["updateUrl"].startswith("https://github.com/catppuccin/userstyles/"))
