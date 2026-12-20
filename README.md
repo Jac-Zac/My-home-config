@@ -9,20 +9,24 @@
 <p align="center">
 <a href="#Configuration-computer"><img width="180" style="padding: 5px 5px;" src=".assets/config.png"></a>
 <a href="#Installation-memo"><img width="180" style="padding: 5px 5px;" src=".assets/install.png"></a>
-<a href="#Arch-Linux"><img width="180" style="padding: 5px 5px;" src=".assets/arch.png"></a>
+<a href="#arch-linux"><img width="180" style="padding: 5px 5px;" src=".assets/arch.png"></a>
 <a href="#Keybinds"><img width="180" style="padding: 5px 5px;" src=".assets/keys.png"></a>
 </p>
 <hr>
 
 <p align="center">
-	I mainly created this repo to always have my config with me. It has everything I use to set up my Mac from scratch, plus a smaller setup for remote Linux machines.
+	This repo contains everything I use to set up my Mac from scratch and keep it up to date. I also have a smaller setup for remote Linux machines.
 </p>
 
-## Configuration :computer:
+## Configuration :computer:<img alt="" align="right" src="https://img.shields.io/github/repo-size/Jac-Zac/My-Home-Config?color=green&style=flat-square"/>
 
-<img src=".assets/new_showcase.png" alt="My macOS desktop setup" align="right" width="400">
+<img src=".assets/new_showcase.png" alt="My macOS desktop setup" align="right" width="400"/>
 
-- **OS** • macOS
+#### Welcome to my configuration showcase
+
+:octocat: _Those are some details about my setup_
+
+- **OS** • `macOS`
 - **WM** • [`rift`](https://github.com/acsandmann/rift) (tiling + hotkeys)
 - **Bar** • [`SketchyBar`](https://github.com/FelixKratz/SketchyBar) + [`JankyBorders`](https://github.com/FelixKratz/JankyBorders)
 - **Shell** • [`zsh`](https://www.zsh.org/) -> [`powerlevel10k`](https://github.com/romkatv/powerlevel10k)
@@ -31,14 +35,29 @@
 - **Session Manager** • [`sesh`](https://github.com/joshmedeski/sesh) + [`tmux`](https://github.com/tmux/tmux)
 - **Editor** • [`Neovim`](https://github.com/neovim/neovim/) / [`Zed`](https://zed.dev)
 - **AI tools** • [`T3 Code`](https://t3.codes/)
-- **Terminal theme** • [Nord](.config/ghostty/config)
+- **Terminal theme** • [`Nord`](.config/ghostty/config)
 - **Font** • [`Inconsolata Nerd`](https://github.com/ryanoasis/nerd-fonts)
 - **System information** • [`fastfetch`](https://github.com/fastfetch-cli/fastfetch)
 - **Launcher** • [`Raycast`](https://www.raycast.com/)
-- **Browser** • [Ardia](https://ardia.dev/)
+- **Browser** • [`Ardia`](https://ardia.dev/)
 - **Wallpapers** • [`Southern Live Oak`](https://www.unitus.it/wp-content/uploads/2024/09/pexels-veeterzy-38136-scaled.jpg)
 
+<br clear="right"/>
+
+## Motivation 💭
+
+_I mainly created this to always have my config with me, but I would really be happy if anybody wanted to try it. Furthermore I think that if I can help someone with this it is worth sharing it._
+
+### Updating :calendar:
+
+Run `./installer.sh -u` from the checkout. It pulls with `--ff-only`, updates
+Homebrew packages, restores tracked files and updates plugins. A failed pull
+stops the update. Use `./installer.sh -r` to restore the current checkout
+without upgrading Homebrew packages.
+
 ### Customizations 🔧
+
+##### This setup is made for macOS. The [HPC setup](#hpc-and-remote-linux-setup) is for Linux.
 
 <details>
 	<summary><strong>System Settings</strong></summary>
@@ -50,18 +69,26 @@ I use `./installer.sh -p` for keyboard repeat, Dock settings, trackpad gestures,
 </details>
 
 <details>
-	<summary><strong>Ghostty, zsh and tmux</strong></summary>
+	<summary><strong>Edit your shell configurations</strong></summary>
 
 I usually open one [Ghostty](.config/ghostty/config) window and split it into panes with [tmux](.config/tmux/tmux.conf). I use [sesh](.config/sesh/sesh.toml) to switch between projects.
 
 My shell config lives in [`.zshrc`](.config/zsh/.zshrc). You can also edit the [Powerlevel10k prompt](.config/zsh/.p10k.zsh) and [Fastfetch layout](.config/fastfetch/config.jsonc).
 
+</details>
+
+<details>
+	<summary><strong>Television + sesh</strong></summary>
+
 The tmux prefix is `Ctrl+A`.
 
-- `Cmd+S` in Ghostty or `prefix + s` opens the sesh picker with previews.
+- `Cmd+S` in Ghostty or `prefix + s` opens the sesh picker with previews. With `separator_aware = true`, typing `my home` finds `My-home-config`.
 - `prefix + %` splits the pane side by side. `prefix + "` stacks panes vertically.
 - `prefix + S` opens Television’s SSH launcher to create or resume a host session.
-- `Ctrl+T`, `Ctrl+R` and `f` open Television for autocomplete, history and zoxide directories.
+- `prefix + t` shows the tmux clock.
+- Television handles `Ctrl+T` for autocomplete, `Ctrl+R` for history and `f` for zoxide directories.
+
+The Brewfile supplies the tools. My custom channels live in [the cable directory](.config/television/cable).
 
 </details>
 
@@ -217,11 +244,17 @@ Downloads/plugins are pinned; existing uv/zsh are reused. For an exact config re
 For the README.md I took inspiration from [this repo](https://github.com/owl4ce/dotfiles), and for the bootstrap script I took inspiration from [this repo instead](https://github.com/natelandau/dotfiles).
 I also have many aliases ([`.config/aliases/aliasrc`](.config/aliases/aliasrc)), for example if you write `intel` in front of any command it will run under Rosetta, and `ngshare <port>` exposes a local port through ngrok.
 
-## Arch Linux
+---
 
-This is my old Arch Linux setup on a Raspberry Pi 4 with [dwm](https://dwm.suckless.org/). I keep it here for reference. The Linux installer now uses the [HPC setup](#hpc-and-remote-linux-setup).
+<h2 align="center" id="arch-linux">Arch Linux</h2>
+
+<p align="center"><em>My old Arch Linux setup on a Raspberry Pi 4 with <a href="https://dwm.suckless.org/">dwm</a>, kept here for reference.</em></p>
 
 ![My Arch Linux desktop in 2022](.assets/Arch_rice.jpg)
+
+The Linux installer now uses the [HPC setup](#hpc-and-remote-linux-setup).
+
+---
 
 ### Problems ❌
 
